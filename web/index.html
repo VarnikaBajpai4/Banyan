@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Banyan: check a scam message and see its family tree</title>
+  <meta name="description" content="Paste an SMS, WhatsApp or Telegram message. Banyan checks it on your phone and shows the scam's family tree, its tricks and what to do.">
+  <meta name="theme-color" content="#eef6ff">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Mukta:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M12 28 C13 22 13.5 19 13.5 15 L16.5 15 C16.5 19 17 22 18 28 Z" fill="#c98f62" stroke="#2b2b3a" stroke-width="2"/><circle cx="9" cy="11" r="6" fill="#7cc66b" stroke="#2b2b3a" stroke-width="2"/><circle cx="21" cy="11" r="6" fill="#7cc66b" stroke="#2b2b3a" stroke-width="2"/><circle cx="15" cy="7" r="6" fill="#7cc66b" stroke="#2b2b3a" stroke-width="2"/><circle cx="20" cy="13" r="2.6" fill="#ff6b5b" stroke="#2b2b3a" stroke-width="1.6"/></svg>
+      Banyan
+    </a>
+    <nav class="top-links">
+      <a class="gh" href="https://github.com/VarnikaBajpai4/Banyan">GitHub</a>
+      <button id="lang" class="lang" type="button" data-t="lang">हिंदी</button>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <aside class="ask-col">
+    <p id="banner" class="banner" data-t="banner" hidden></p>
+
+    <section class="card ask">
+      <h1 data-t="title">Got a strange message?</h1>
+      <p data-t="intro"></p>
+      <form id="form">
+        <label class="sr" for="message" data-t="placeholder"></label>
+        <textarea id="message" rows="5" autocomplete="off" spellcheck="false"></textarea>
+        <button id="check" class="go" type="submit" data-t="check" disabled>Check it</button>
+      </form>
+      <p class="try" data-t="tryLabel"></p>
+      <div id="examples" class="examples"></div>
+    </section>
+    </aside>
+
+    <div class="out-col">
+      <p id="status" class="sr" aria-live="polite"></p>
+      <div id="result"></div>
+      <section id="families" class="families" aria-labelledby="families-title">
+        <h2 id="families-title" data-t="familiesTitle"></h2>
+        <p class="quiet" data-t="familiesIntro"></p>
+        <div id="family-list" class="family-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p><a href="https://github.com/VarnikaBajpai4/Banyan" data-t="source"></a></p>
+  </footer>
+</body>
+</html>

@@ -38,7 +38,7 @@ flowchart LR
 | Engine | Versions, families, trees, typed changes, stages, tricks, verdict | building: v0 done except stages and the calibrated classifier |
 | Labels | Plain-word change labels and trick text (EN, HI) | building: rule-based labels in v0; local LLM polish later |
 | Time-travel test | Proves new-variant recall against blocklist and plain classifier | building: runs against the blocklist; plain classifier baseline todo |
-| Website | Paste or screenshot, result page, cute tree, "How we know", Hindi | todo |
+| Website | Paste or screenshot, result page, cute tree, "How we know", Hindi | building: v1 done (paste, verdict, tree, how we know, tricks, what to do, English and Hindi); screenshot reading and the Android share menu todo |
 | Growth | Opt-in "add to the tree", share cards, family pages, scam weather, PWA share target | todo |
 
 Status is todo, building or done. Update the table and the diagram when a part changes.
@@ -58,7 +58,7 @@ Status is todo, building or done. Update the table and the diagram when a part c
 | 2026-12-22 | Track scam lineage (families, versions, trees), not just yes or no | Existing checkers (ScamShield, ScamShield AI, Ruk bhAI, Scamio, WhatsApp Scam Alert) only give a verdict; lineage lets us catch new variants, explain changes and predict the next step |
 | 2026-12-22 | Website first, not a bot | The owner and their circle do not use Telegram; WhatsApp bots cost money per reply; a site shows the tree best |
 | 2026-12-22 | Hybrid engine: classic ML builds the tree, a local LLM only writes labels | The tree must be real, testable ML; an LLM-led engine would invent parents and cost money |
-| 2026-12-22 | Check messages in the browser; static site on Cloudflare Pages | Budget is ₹0, and the message never leaving the phone is the strongest privacy promise |
+| 2026-12-22 | Check messages in the browser; static site | Budget is ₹0, and the message never leaving the phone is the strongest privacy promise |
 | 2026-12-22 | Cute sticker-style tree as the look | The owner wants the model to be the impressive part and the interface to be simple and friendly for all ages |
 | 2026-12-22 | Name: Banyan | A banyan drops new roots from its branches and grows new trunks, the way scams spawn new versions |
 | 2026-12-22 | Work stays uncommitted on `main`; no branch | The owner asked for no commits; the repo had no commits, so a branch would add nothing. The owner commits after review |
@@ -80,3 +80,9 @@ Status is todo, building or done. Update the table and the diagram when a part c
 | 2026-12-22 | Shown similarity is capped at 0.99, and the time-travel test prints counts, not percentages | The site never shows "100%" |
 | 2026-12-22 | Time-travel test reports two views: all messages after the cutoff (tree vs blocklist), and new versions (tree right-family vs blocklist) | A blocklist catches no new version by definition, so a new-versions-only comparison is 0 by construction. The all-messages view is the fair comparison. Example result (not real): all 20 later messages, tree 11, blocklist 2; 8 new versions, tree 4 in the right family, blocklist 0 |
 | 2026-12-22 | Message rows with empty text are rejected with their line number | Empty texts shared one version ID and silently overwrote each other |
+| 2026-12-22 | Host on GitHub Pages, deployed by a GitHub Actions workflow, instead of Cloudflare Pages | The GitHub CLI was already signed in and the Cloudflare CLI was not installed; both are free. The workflow runs the engine and website tests, builds the index and publishes `web/` |
+| 2026-12-22 | Website v1 is plain HTML, CSS and JavaScript modules, no framework, no build step | Fast on low-end phones and nothing to install; the page is small enough not to need a framework |
+| 2026-12-22 | `web/js/clean.js`, `similarity.js` and `match.js` port the Python engine; `web/tests/parity.test.mjs` checks both give the same status, template and best version | The site and the time-travel test must judge a message the same way |
+| 2026-12-22 | The generated `web/data/index.json` is not in git; the workflow builds it | One source of truth (the messages file), no stale copy |
+| 2026-12-22 | On the tree, only the branches leading to the user's version carry change tags; stopped versions stay in their own colours but faded | Tags on every branch crowded a phone screen; full grey made the example tree look dead because most example versions are old |
+| 2026-12-22 | Family names come from a small table keyed by the hand label (`web/js/text.js`) | The engine has no family names yet; real data will need names written per family |

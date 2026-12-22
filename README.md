@@ -4,7 +4,9 @@ Banyan checks an SMS, WhatsApp or Telegram message for scams and shows that scam
 
 A banyan tree drops new roots from its branches and grows new trunks. Scams spread the same way.
 
-**Status:** the engine works on invented example data. The website is not built yet. See `CONTEXT.md`.
+**Try it:** https://varnikabajpai4.github.io/Banyan/ (runs on invented example data for now).
+
+**Status:** the engine and website v1 work on invented example data. See `CONTEXT.md`.
 
 ## How it works
 
@@ -43,10 +45,22 @@ Then from `engine/`:
 ../.venv/bin/python -m banyan eval ../data/example/messages.jsonl 2026-07-01
 ```
 
+Website, from the repo root (it needs the index built first):
+
+```bash
+python3 -m http.server 8765 --directory web
+```
+
+```bash
+cd web && node --test
+```
+
 ## Where things live
 
 - `engine/banyan/`: the engine. `clean.py`, `versions.py`, `families.py`, `tree.py`, `changes.py`, `tricks.py`, `index.py` (what the website loads), `match.py` (checking a message), `evaluate.py` (time-travel test), `__main__.py` (command line).
 - `engine/tests/`: tests.
+- `web/`: the website. `js/clean.js`, `js/similarity.js`, `js/match.js` (the engine's checking, in JavaScript), `js/tree.js` (draws the family tree), `js/app.js` (the page), `js/text.js` (every English and Hindi string). `tests/parity.test.mjs` checks the JavaScript gives the same answers as Python.
+- `.github/workflows/pages.yml`: tests, builds and publishes the website on every push to `main`.
 - `data/example/messages.jsonl`: invented example messages, each marked `"example": true`. Not real data, and no result from it is a real result.
 - `docs/design.md`: the design. `docs/PLAN.md`: architecture, parts and decisions. `docs/plans/`: build plans. `CONTEXT.md`: where things stand.
 

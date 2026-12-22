@@ -3,3 +3,5 @@ __pycache__/
 .pytest_cache/
 engine/out/
 .DS_Store
+web/data/
+web/node_modules/
