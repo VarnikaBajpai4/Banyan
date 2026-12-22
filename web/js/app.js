@@ -52,14 +52,23 @@ function markNew(text, versionTemplate) {
     .join("");
 }
 
+const ICON = {
+  alert: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#ff6b5b" stroke="#2b2b3a" stroke-width="3.5"/><rect x="28" y="15" width="8" height="23" rx="4" fill="#2b2b3a"/><circle cx="32" cy="47" r="4.6" fill="#2b2b3a"/></svg>',
+  unsure: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#ffd36b" stroke="#2b2b3a" stroke-width="3.5"/><path d="M24 25 a8 8 0 1 1 11 7.5 c-2.4 1 -3 2.4 -3 5" fill="none" stroke="#2b2b3a" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="47" r="4" fill="#2b2b3a"/></svg>',
+  cross: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#ffd2cc" stroke="#2b2b3a" stroke-width="1.6"/><path d="M6.8 6.8 L13.2 13.2 M13.2 6.8 L6.8 13.2" stroke="#2b2b3a" stroke-width="2" stroke-linecap="round"/></svg>',
+  leaves: '<svg viewBox="0 0 28 20" aria-hidden="true"><circle cx="8" cy="12" r="6" fill="#7cc66b" stroke="#2b2b3a" stroke-width="1.6"/><circle cx="20" cy="12" r="6" fill="#7cc66b" stroke="#2b2b3a" stroke-width="1.6"/><circle cx="14" cy="7" r="6" fill="#7cc66b" stroke="#2b2b3a" stroke-width="1.6"/></svg>',
+  pale: '<svg viewBox="0 0 28 20" aria-hidden="true"><path d="M3 17 C10 15 16 9 25 4" fill="none" stroke="#2b2b3a" stroke-width="6" stroke-linecap="round"/><path d="M3 17 C10 15 16 9 25 4" fill="none" stroke="#e2d3c2" stroke-width="3" stroke-linecap="round"/></svg>',
+  glow: '<svg viewBox="0 0 28 20" aria-hidden="true"><circle cx="14" cy="10" r="8.5" fill="none" stroke="#ff6b5b" stroke-width="1.6" opacity="0.6"/><circle cx="14" cy="10" r="5.5" fill="#ff6b5b" stroke="#2b2b3a" stroke-width="1.6"/></svg>',
+};
+
 function versionDetail(vid) {
   const v = index.versions[vid];
   const tricks = v.tricks.length
     ? `<h4>${t().tricksHere}</h4><ul class="tricks">${v.tricks.map((k) => `<li>${TRICKS[k][lang]}</li>`).join("")}</ul>`
     : "";
   return `
-    <p class="meta">${t().channel[v.channel] ?? escape(v.channel)} · ${t().versionSeen(date(v.first_seen), date(v.last_seen))}</p>
-    <p class="meta"><span class="status ${v.status}">${t().status[v.status]}</span> ${t().reports(v.reports)}</p>
+    <div class="detail-head"><h3>${escape(versionName(vid))}</h3><span class="status ${v.status}">${t().status[v.status]}</span></div>
+    <p class="meta">${t().channel[v.channel] ?? escape(v.channel)} · ${t().versionSeen(date(v.first_seen), date(v.last_seen))} · ${t().reports(v.reports)}</p>
     <p class="bubble">${showPlaceholders(v.sample)}</p>
     <h4>${t().changedHere}</h4>${changesHtml(v)}${tricks}`;
 }
@@ -88,7 +97,8 @@ function renderFamilies() {
       return `<article class="family card">
         <svg id="fam-${f.id}" class="mini" aria-hidden="true"></svg>
         <h3>${escape(familyName(f.id))}</h3>
-        <p class="quiet">${t().familyLine(f.versions.length, f.reports, spreading)}</p>
+        <p class="quiet">${t().familyStats(f.versions.length, f.reports)}</p>
+        ${spreading ? `<span class="status spreading">${t().spreadingNow(spreading)}</span>` : ""}
         ${example === undefined ? "" : `<button type="button" class="try-family" data-example="${example}">${t().tryFamily}</button>`}
       </article>`;
     })
@@ -112,6 +122,17 @@ function drawSelection() {
   $("detail").innerHTML = versionDetail(current.selected);
 }
 
+function verdictHtml(kind, title, body) {
+  const steps = t().firstSteps.map((step) => `<li>${ICON.cross}${step}</li>`).join("");
+  return `<section class="verdict ${kind}">
+    <div class="badge">${kind === "unsure" ? ICON.unsure : ICON.alert}</div>
+    <div class="verdict-body">
+      <h2>${title}</h2>${body}
+      <ul class="first-steps">${steps}</ul>
+      <p class="lost">${t().lostBefore} <a class="call" href="tel:1930">1930</a> ${t().lostAfter}</p>
+    </div></section>`;
+}
+
 function resultHtml() {
   const { text, result } = current;
   if (result.status === "no_text") return `<p class="hint">${t().noText}</p>`;
@@ -123,19 +144,21 @@ function resultHtml() {
     <li><h3>${t().how2}</h3><p class="quiet">${t().how2Hint}</p><ul class="bars">${relativesList(result)}</ul></li>`;
 
   if (result.status === "no_family") {
-    return `
-      <section class="verdict unsure"><span class="pill">${t().verdict["not sure"]}</span><p>${t().noFamily}</p></section>
+    return `${verdictHtml("unsure", t().verdict["not sure"], `<p>${t().noFamily}</p>`)}
       <section class="card"><h2>${t().howTitle}</h2><ol class="how">${how12}</ol></section>${doList}`;
   }
 
   const best = index.versions[result.best];
   const family = index.families.find((f) => f.id === best.family);
+  const familyLine = `<p class="verdict-family">${t().partOfBefore}<b>${escape(familyName(best.family))}</b>${t().partOfAfter}
+    <span class="quiet">· ${t().familyStats(family.versions.length, family.reports)}</span></p>`;
+  const legend = `<ul class="legend">
+      <li>${ICON.glow}${t().legendYou}</li><li>${ICON.leaves}${t().legendLeaves}</li><li>${ICON.pale}${t().legendStopped}</li></ul>`;
   return `
-    <section class="verdict"><span class="pill">${t().verdict[result.confidence_label]}</span>
-      <p><b>${escape(t().belongsTo(familyName(best.family)))}</b><br><span class="quiet">${t().familyStats(family.versions.length, family.reports)}</span></p></section>
+    ${verdictHtml("alert", t().verdict[result.confidence_label], familyLine)}
     <section class="card tree-card"><h2>${t().treeTitle}</h2><p class="quiet">${t().treeHint}</p>
-      <div class="tree-wrap"><div><svg id="tree" role="group" aria-label="${escape(t().treeTitle)}"></svg>
-      <p class="legend">${t().legend}</p></div><div id="detail" class="detail"></div></div></section>
+      <div class="tree-wrap"><div class="tree-col"><svg id="tree" role="group" aria-label="${escape(t().treeTitle)}"></svg>${legend}</div>
+      <div id="detail" class="detail"></div></div></section>
     <div class="pair"><section class="card"><h2>${t().yourMessage}</h2><p class="bubble mine">${markNew(text, best.template)}</p>
       <p class="quiet">${t().yourMessageHint}</p></section>${doList}</div>
     <section class="card"><h2>${t().howTitle}</h2><ol class="how">${how12}
@@ -147,6 +170,11 @@ function run(text) {
   const result = check(text, index);
   current = { text, result, selected: result.best };
   render();
+  $("result").classList.remove("reveal");
+  void $("result").offsetWidth;
+  $("result").classList.add("reveal");
+  // Only a fresh check animates; later redraws (language, fruit taps) appear at once.
+  setTimeout(() => $("result").classList.remove("reveal"), 900);
   const v = result.confidence_label ? t().verdict[result.confidence_label] : "";
   $("status").textContent = v || (result.status === "no_text" ? t().noText : t().tooShort);
   $("result").scrollIntoView({ behavior: "smooth", block: "start" });

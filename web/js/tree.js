@@ -161,6 +161,7 @@ export function drawTree(svg, index, familyId, highlightId, selectedId, lang, te
   parts.push(pill(sx, ground - 18, text.startedHere, "#fff5d6", INK, signW));
 
   svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+  svg.setAttribute("preserveAspectRatio", "xMidYMax meet");
   svg.innerHTML =
     `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3f2ff"/><stop offset="1" stop-color="#f8fcff"/></linearGradient></defs>` +
     parts.join("");
