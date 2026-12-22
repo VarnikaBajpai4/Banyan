@@ -1,0 +1,82 @@
+# Plan
+
+## Product
+
+Banyan checks a pasted message or screenshot from SMS, WhatsApp or Telegram. It gives a verdict with an honest confidence, places the message in its scam family tree (first version, each change, the person's own version), explains the tricks, predicts what the scammers do next, and says what to do. It is free, works on low-end Android phones, and speaks English and Hindi.
+
+Done for the first version: a person checks a real scam message on their phone and can explain the result without help; the time-travel test beats both baselines; share cards, family pages and the scam weather page work. Full detail: `docs/design.md`.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Offline["Offline engine (Python, owner's Mac or free CI)"]
+    raw[(Dated messages)] --> clean[Clean + template]
+    clean --> versions[Versions]
+    versions --> families[Families]
+    families --> trees[Trees + typed changes]
+    trees --> labels[Local LLM: plain-word labels, cached]
+    labels --> index[Static index files]
+    families --> eval[Time-travel test]
+  end
+  subgraph Phone["In the browser, on the phone"]
+    paste([Paste or screenshot]) --> ocr[OCR]
+    ocr --> match[Match against index]
+    paste --> match
+    match --> result[Verdict, tree, tricks, next step, what to do]
+  end
+  index --> match
+  result -. opt-in cleaned template .-> worker[Free serverless endpoint + DB]
+  worker --> raw
+```
+
+## Parts
+
+| Part | What it does | Status |
+|---|---|---|
+| Data | Collect, clean, template and date scam messages | building: 46 invented example messages in `data/example/`; no real data yet |
+| Engine | Versions, families, trees, typed changes, stages, tricks, verdict | building: v0 done except stages and the calibrated classifier |
+| Labels | Plain-word change labels and trick text (EN, HI) | building: rule-based labels in v0; local LLM polish later |
+| Time-travel test | Proves new-variant recall against blocklist and plain classifier | building: runs against the blocklist; plain classifier baseline todo |
+| Website | Paste or screenshot, result page, cute tree, "How we know", Hindi | todo |
+| Growth | Opt-in "add to the tree", share cards, family pages, scam weather, PWA share target | todo |
+
+Status is todo, building or done. Update the table and the diagram when a part changes.
+
+## Notes for the JavaScript port (website plan)
+
+- Python's `\d`, `\w` and `\b` match Unicode (for example Devanagari digits); JavaScript's do not, even with `/u`. Use explicit classes such as `[0-9०-९]`.
+- `shingles` and the 2,000-character cut count code points. In JavaScript use `Array.from(text)`, or emoji split and similarity changes.
+- Ranking ties break by version ID, ascending. Copy that order.
+- Port `match.candidates` (how a pasted chat is split) as its own function, so it can be tested alone.
+- Before porting, consider moving the keyword lists in `changes.py` and `tricks.py` into one table per concept, and the change labels into one table per language, so the port copies two tables instead of several lists.
+
+## Decisions
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-12-22 | Track scam lineage (families, versions, trees), not just yes or no | Existing checkers (ScamShield, ScamShield AI, Ruk bhAI, Scamio, WhatsApp Scam Alert) only give a verdict; lineage lets us catch new variants, explain changes and predict the next step |
+| 2026-12-22 | Website first, not a bot | The owner and their circle do not use Telegram; WhatsApp bots cost money per reply; a site shows the tree best |
+| 2026-12-22 | Hybrid engine: classic ML builds the tree, a local LLM only writes labels | The tree must be real, testable ML; an LLM-led engine would invent parents and cost money |
+| 2026-12-22 | Check messages in the browser; static site on Cloudflare Pages | Budget is ₹0, and the message never leaving the phone is the strongest privacy promise |
+| 2026-12-22 | Cute sticker-style tree as the look | The owner wants the model to be the impressive part and the interface to be simple and friendly for all ages |
+| 2026-12-22 | Name: Banyan | A banyan drops new roots from its branches and grows new trunks, the way scams spawn new versions |
+| 2026-12-22 | Work stays uncommitted on `main`; no branch | The owner asked for no commits; the repo had no commits, so a branch would add nothing. The owner commits after review |
+| 2026-12-22 | Commands, rules and layout live in `README.md`; local editor and assistant notes stay out of git | The owner's public GitHub must show no tool traces; `README.md`, `CONTEXT.md` and `docs/` carry everything a new session needs |
+| 2026-12-22 | Build plans live in `docs/plans/` | Keeps them in git for both devices, with no tool names in paths |
+| 2026-12-22 | Engine v0 uses only the Python standard library | The same simple maths (character 3-grams, Jaccard) must be ported to JavaScript for in-browser checking; no dependency to install or pay for |
+| 2026-12-22 | Develop on 46 invented example messages, all marked `"example": true` | No real dated data yet; the example set lets every part be built and tested. Every number from it is labelled as example output |
+| 2026-12-22 | A version = messages whose templates have character 3-gram Jaccard ≥ 0.9 | At 0.8, real changes such as "bank" to "Aadhaar" merged into one version; 0.9 gave the 20 hand-labelled versions. Re-tune on real data |
+| 2026-12-22 | A family = versions chained by content-word Jaccard ≥ 0.18 | Character 3-grams linked the KYC and electricity scams (0.29) above some links inside a family; whole words separated them (highest cross-family 0.15). The margin is thin on example data |
+| 2026-12-22 | A version's parent = the earlier version with the highest character 3-gram Jaccard | The rule from the design: simple, explainable, testable |
+| 2026-12-22 | Matching uses character 3-gram Jaccard; "match" at ≥ 0.35, "very likely" at ≥ 0.6 | Portable to JavaScript; thresholds from the example data. They become calibrated confidence once the classifier exists |
+| 2026-12-22 | Version status has 3 states: spreading (report in the last 30 days of data), quiet, stopped (no report for 60 days) | The design named 2 states; the gap between 30 and 60 days needed a name |
+| 2026-12-22 | Rule-based change labels and tricks in v0, no local LLM yet | Ollama is not installed and the Mac has 8 GB of memory; rules give fixed, testable labels now. A small local model can polish wording later |
+| 2026-12-22 | Tricks are read from the redacted sample, which keeps amounts | "Tiny fee" needs the amount (≤ ₹100); amounts are not personal data |
+| 2026-12-22 | Known limit: Hindi (Devanagari) and Hinglish versions often fail to join their English family | Character and word overlap across scripts is near zero. Multilingual embeddings (next engine plan) should fix it |
+| 2026-12-22 | Any link with a path, any IP link and bare hosts on common scam TLDs become `[link:web]` | Review found that a fixed TLD list let `abc.io/xyz123` and `192.168.1.1/login` reach the index |
+| 2026-12-22 | `[number]` = Indian mobile numbers (optional +91 or 0, spaces or hyphens) and 9 to 18 digit account-style numbers | The old "any 6+ digits" rule turned `₹250000` into `₹[number]`, so the same scam got different templates |
+| 2026-12-22 | A pasted chat keeps its last 2,000 characters, and each line is also checked alone | The scam usually comes last in a pasted chat; the old "first 2,000" rule missed it |
+| 2026-12-22 | Shown similarity is capped at 0.99, and the time-travel test prints counts, not percentages | The site never shows "100%" |
+| 2026-12-22 | Time-travel test reports two views: all messages after the cutoff (tree vs blocklist), and new versions (tree right-family vs blocklist) | A blocklist catches no new version by definition, so a new-versions-only comparison is 0 by construction. The all-messages view is the fair comparison. Example result (not real): all 20 later messages, tree 11, blocklist 2; 8 new versions, tree 4 in the right family, blocklist 0 |
+| 2026-12-22 | Message rows with empty text are rejected with their line number | Empty texts shared one version ID and silently overwrote each other |

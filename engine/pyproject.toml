@@ -1,0 +1,9 @@
+[project]
+name = "banyan"
+version = "0.1.0"
+description = "Builds scam family trees from dated messages and checks new messages against them."
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

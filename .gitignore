@@ -1,0 +1,5 @@
+.venv/
+__pycache__/
+.pytest_cache/
+engine/out/
+.DS_Store
