@@ -1,7 +1,7 @@
 import { template } from "./clean.js";
 import { check } from "./match.js";
-import { EXAMPLE_MESSAGES, FAMILY_NAMES, TEXT, TRICKS } from "./text.js";
-import { drawTree, escape, formatDate } from "./tree.js";
+import { EXAMPLE_MESSAGES, FAMILY_NAMES, SIGN_NAMES, TEXT, TRICKS } from "./text.js";
+import { drawGrove, drawTree, escape, formatDate } from "./tree.js";
 
 const $ = (id) => document.getElementById(id);
 const WORD = /\[[a-z:]+\]|[\p{L}\p{M}\p{N}_]+/gu;
@@ -88,22 +88,19 @@ function relativesList(result) {
 // Which example button belongs to which hand-labelled family.
 const EXAMPLE_FOR = { kyc_pan: 0, job_task: 1, electricity: 2 };
 
-function renderFamilies() {
-  $("family-list").innerHTML = index.families
-    .map((f) => {
-      const hint = index.versions[f.root].family_hint;
-      const spreading = f.versions.filter((id) => index.versions[id].status === "spreading").length;
-      const example = EXAMPLE_FOR[hint];
-      return `<article class="family card">
-        <svg id="fam-${f.id}" class="mini" aria-hidden="true"></svg>
-        <h3>${escape(familyName(f.id))}</h3>
-        <p class="quiet">${t().familyStats(f.versions.length, f.reports)}</p>
-        ${spreading ? `<span class="status spreading">${t().spreadingNow(spreading)}</span>` : ""}
-        ${example === undefined ? "" : `<button type="button" class="try-family" data-example="${example}">${t().tryFamily}</button>`}
-      </article>`;
-    })
-    .join("");
-  for (const f of index.families) drawTree($(`fam-${f.id}`), index, f.id, null, null, lang, t(), false);
+function renderGrove() {
+  const families = index.families.map((f) => {
+    const spreading = f.versions.filter((id) => index.versions[id].status === "spreading").length;
+    return {
+      id: f.id,
+      reports: f.reports,
+      name: (SIGN_NAMES[index.versions[f.root].family_hint]?.[lang] ?? familyName(f.id)) +
+        (index.versions[f.root].language === "hindi" ? t().hindiShort : ""),
+      example: EXAMPLE_FOR[index.versions[f.root].family_hint],
+      spreading: spreading ? t().spreadingNow(spreading) : null,
+    };
+  });
+  drawGrove($("grove"), index, families, lang, t());
 }
 
 function render() {
@@ -111,8 +108,8 @@ function render() {
   for (const el of document.querySelectorAll("[data-t]")) el.textContent = t()[el.dataset.t];
   $("message").placeholder = t().placeholder;
   $("examples").innerHTML = t().examples.map((label, i) => `<button type="button" data-example="${i}">${label}</button>`).join("");
-  $("result").innerHTML = loadFailed ? `<p class="hint">${t().loadError}</p>` : current ? resultHtml() : "";
-  if (index) renderFamilies();
+  $("result").innerHTML = loadFailed ? `<div class="wrap"><p class="hint">${t().loadError}</p></div>` : current ? resultHtml() : "";
+  if (index) renderGrove();
   if (current?.result.status === "match") drawSelection();
 }
 
@@ -124,46 +121,62 @@ function drawSelection() {
 
 function verdictHtml(kind, title, body) {
   const steps = t().firstSteps.map((step) => `<li>${ICON.cross}${step}</li>`).join("");
-  return `<section class="verdict ${kind}">
+  return `<section class="verdict sticker ${kind}">
     <div class="badge">${kind === "unsure" ? ICON.unsure : ICON.alert}</div>
-    <div class="verdict-body">
-      <h2>${title}</h2>${body}
-      <ul class="first-steps">${steps}</ul>
-      <p class="lost">${t().lostBefore} <a class="call" href="tel:1930">1930</a> ${t().lostAfter}</p>
-    </div></section>`;
+    <h2>${title}</h2>${body}
+    <ul class="first-steps">${steps}</ul>
+    <p class="lost">${t().lostBefore} <a class="call" href="tel:1930">1930</a> ${t().lostAfter}</p></section>`;
+}
+
+// The rolling hill every scene stands on; it stretches edge to edge at any width.
+const HILL = `<svg class="hill" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 52 C220 8 420 40 640 30 S1080 -4 1440 40 V121 H0 Z" fill="#bfe3a6"/><path d="M0 52 C220 8 420 40 640 30 S1080 -4 1440 40" fill="none" stroke="#2b2b3a" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>`;
+
+function storyHtml(parts) {
+  return `<section class="story"><div class="wrap">${parts}</div></section>`;
 }
 
 function resultHtml() {
   const { text, result } = current;
-  if (result.status === "no_text") return `<p class="hint">${t().noText}</p>`;
-  if (result.status === "too_short") return `<p class="hint">${t().tooShort}</p>`;
+  if (result.status === "no_text") return `<div class="wrap"><p class="hint">${t().noText}</p></div>`;
+  if (result.status === "too_short") return `<div class="wrap"><p class="hint">${t().tooShort}</p></div>`;
 
-  const doList = `<section class="card"><h2>${t().doTitle}</h2><ol class="do">${t().do.map((d) => `<li>${d}</li>`).join("")}</ol></section>`;
+  const doBlock = `<section class="block"><h2>${t().doTitle}</h2><ol class="do">${t().do.map((d) => `<li>${d}</li>`).join("")}</ol></section>`;
   const how12 = `
     <li><h3>${t().how1}</h3><p class="quiet">${t().how1Hint}</p><p class="tpl">${showPlaceholders(result.template)}</p></li>
     <li><h3>${t().how2}</h3><p class="quiet">${t().how2Hint}</p><ul class="bars">${relativesList(result)}</ul></li>`;
 
   if (result.status === "no_family") {
-    return `${verdictHtml("unsure", t().verdict["not sure"], `<p>${t().noFamily}</p>`)}
-      <section class="card"><h2>${t().howTitle}</h2><ol class="how">${how12}</ol></section>${doList}`;
+    return `<section class="scene">${HILL}<div class="wrap scene-solo">${verdictHtml("unsure", t().verdict["not sure"], `<p>${t().noFamily}</p>`)}</div></section>
+      ${storyHtml(`<section class="block how-block"><h2>${t().howTitle}</h2><ol class="how">${how12}</ol></section>${doBlock}`)}`;
   }
 
   const best = index.versions[result.best];
   const family = index.families.find((f) => f.id === best.family);
-  const familyLine = `<p class="verdict-family">${t().partOfBefore}<b>${escape(familyName(best.family))}</b>${t().partOfAfter}
-    <span class="quiet">· ${t().familyStats(family.versions.length, family.reports)}</span></p>`;
+  const familyLine = `<p class="verdict-family">${t().partOfBefore}<b>${escape(familyName(best.family))}</b>${t().partOfAfter}</p>
+    <p class="quiet">${t().familyStats(family.versions.length, family.reports)}</p>`;
   const legend = `<ul class="legend">
       <li>${ICON.glow}${t().legendYou}</li><li>${ICON.leaves}${t().legendLeaves}</li><li>${ICON.pale}${t().legendStopped}</li></ul>`;
   return `
-    ${verdictHtml("alert", t().verdict[result.confidence_label], familyLine)}
-    <section class="card tree-card"><h2>${t().treeTitle}</h2><p class="quiet">${t().treeHint}</p>
-      <div class="tree-wrap"><div class="tree-col"><svg id="tree" role="group" aria-label="${escape(t().treeTitle)}"></svg>${legend}</div>
-      <div id="detail" class="detail"></div></div></section>
-    <div class="pair"><section class="card"><h2>${t().yourMessage}</h2><p class="bubble mine">${markNew(text, best.template)}</p>
-      <p class="quiet">${t().yourMessageHint}</p></section>${doList}</div>
-    <section class="card"><h2>${t().howTitle}</h2><ol class="how">${how12}
-      <li><h3>${t().how3}</h3>${changesHtml(best)}</li>
-      <li><h3>${t().how4}</h3><p>${escape(t().how4Text(versionName(result.best)))}</p></li></ol></section>`;
+    <section class="scene">${HILL}
+      <div class="wrap scene-grid">
+        ${verdictHtml("alert", t().verdict[result.confidence_label], familyLine)}
+        <div class="stage">
+          <div class="stage-head"><h2>${t().treeTitle}</h2><p>${t().treeHint}</p></div>
+          <svg id="tree" role="group" aria-label="${escape(t().treeTitle)}"></svg>
+        </div>
+        <aside id="detail" class="detail sticker" aria-live="off"></aside>
+      </div>
+    </section>
+    <div class="ground"><div class="wrap">${legend}</div></div>
+    ${storyHtml(`
+      <div class="story-grid">
+        <section class="block"><h2>${t().yourMessage}</h2><p class="bubble mine">${markNew(text, best.template)}</p>
+          <p class="quiet">${t().yourMessageHint}</p></section>
+        ${doBlock}
+      </div>
+      <section class="block how-block"><h2>${t().howTitle}</h2><ol class="how">${how12}
+        <li><h3>${t().how3}</h3>${changesHtml(best)}</li>
+        <li><h3>${t().how4}</h3><p>${escape(t().how4Text(versionName(result.best)))}</p></li></ol></section>`)}`;
 }
 
 function run(text) {
@@ -191,7 +204,13 @@ function tryExample(e) {
   run(EXAMPLE_MESSAGES[i]);
 }
 $("examples").addEventListener("click", tryExample);
-$("families").addEventListener("click", tryExample);
+$("grove").addEventListener("click", tryExample);
+$("grove").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    tryExample(e);
+  }
+});
 $("lang").addEventListener("click", () => {
   lang = lang === "en" ? "hi" : "en";
   localStorage.setItem("lang", lang);
@@ -216,7 +235,7 @@ fetch("data/index.json")
       index = data;
       $("check").disabled = false;
       $("banner").hidden = !data.example;
-      renderFamilies();
+      renderGrove();
     },
     () => {
       loadFailed = true;

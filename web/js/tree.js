@@ -1,4 +1,4 @@
-// Draws one scam family as a cute tree: the first version is the trunk, each version a fruit.
+// Draws scam families as cute trees: the first version is the trunk, each version a fruit.
 const INK = "#2b2b3a";
 const BARK = "#c98f62";
 const DEAD = "#e2d3c2";
@@ -8,7 +8,7 @@ const SLOT = 76;
 const LEVEL = 92;
 const PAD = 46;
 const TOP = 70;
-const BOTTOM = 112;
+const TRUNK = 84;
 
 const ICONS = {
   bank: '<path d="M-6 -2 L0 -6.5 L6 -2 Z" fill="#2b2b3a"/><path d="M-4.5 -1 V4 M-1.5 -1 V4 M1.5 -1 V4 M4.5 -1 V4 M-6.5 5.5 H6.5"/>',
@@ -74,28 +74,29 @@ function layout(ids, versions) {
   return { root, pos, reach, slots: slot, maxDepth };
 }
 
+const textWidth = (label, perChar = 7.4) => Array.from(label).length * perChar + 24;
+
 function pill(x, y, label, fill, color, width) {
-  return `<g transform="translate(${x} ${y})"><rect x="${-width / 2}" y="-13" width="${width}" height="26" rx="13" fill="${fill}" stroke="${INK}" stroke-width="1.6"/><text y="5" text-anchor="middle" font-size="13.5" font-weight="700" fill="${color}">${escape(label)}</text></g>`;
+  return `<g transform="translate(${x} ${y})"><rect x="${-width / 2}" y="-13" width="${width}" height="26" rx="13" fill="${fill}" stroke="${INK}" stroke-width="1.8"/><text y="5" text-anchor="middle" font-size="13.5" font-weight="700" fill="${color}">${escape(label)}</text></g>`;
 }
 
-export function drawTree(svg, index, familyId, highlightId, selectedId, lang, text, interactive = true) {
+// A family as SVG markup with its trunk base at y = height, so a scene can plant it on a hill.
+export function treeMarkup(index, familyId, { highlightId = null, selectedId = null, lang, text, interactive = true, sign = null, minWidth = 300 }) {
   const family = index.families.find((f) => f.id === familyId);
   const versions = index.versions;
   const { root, pos, reach, slots, maxDepth } = layout(family.versions, versions);
-  const width = Math.max(340, PAD * 2 + (slots - 1) * SLOT);
-  const height = TOP + maxDepth * LEVEL + BOTTOM;
+  const width = Math.max(minWidth, PAD * 2 + (slots - 1) * SLOT);
+  const height = TOP + maxDepth * LEVEL + TRUNK;
   const offset = (width - (PAD * 2 + (slots - 1) * SLOT)) / 2;
-  const xy = (id) => [PAD + offset + pos.get(id).slot * SLOT, height - BOTTOM - pos.get(id).depth * LEVEL + 20];
+  const xy = (id) => [PAD + offset + pos.get(id).slot * SLOT, height - TRUNK - pos.get(id).depth * LEVEL];
 
   const lineage = new Set();
   for (let id = highlightId; id; id = versions[id].parent) lineage.add(id);
 
   const [rx, ry] = xy(root);
-  const ground = height - 34;
   const parts = [
-    `<rect width="${width}" height="${height}" fill="url(#sky)"/>`,
-    `<path d="M-4 ${ground} Q${width / 2} ${ground - 26} ${width + 4} ${ground} V${height + 4} H-4 Z" fill="#bfe3a6" stroke="${INK}" stroke-width="2.5"/>`,
-    `<path d="M${rx - 15} ${ground - 8} C${rx - 9} ${ry + 40} ${rx - 8} ${ry + 20} ${rx - 9} ${ry} L${rx + 9} ${ry} C${rx + 8} ${ry + 20} ${rx + 9} ${ry + 40} ${rx + 15} ${ground - 8} Z" fill="${BARK}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`,
+    `<path d="M${rx - 17} ${height + 10} C${rx - 9} ${ry + 46} ${rx - 8} ${ry + 20} ${rx - 9} ${ry} L${rx + 9} ${ry} C${rx + 8} ${ry + 20} ${rx + 9} ${ry + 46} ${rx + 17} ${height + 10} Z" fill="${BARK}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`,
+    `<path d="M${rx - 3} ${ry + 30} q2 8 0 16 M${rx + 4} ${ry + 52} q-2 7 0 13" fill="none" stroke="#9a6a45" stroke-width="2" stroke-linecap="round"/>`,
   ];
 
   const branches = [];
@@ -108,12 +109,11 @@ export function drawTree(svg, index, familyId, highlightId, selectedId, lang, te
     const [cx, cy] = xy(id);
     const curve = `M${px} ${py} C${px} ${(py + cy) / 2} ${cx} ${(py + cy) / 2 + 10} ${cx} ${cy}`;
     const w = 3 + 9 * Math.sqrt(reach.get(id) / total);
-    const colour = versions[id].status === "stopped" ? DEAD : BARK;
-    branches.push([curve, w, colour]);
+    branches.push([curve, w, versions[id].status === "stopped" ? DEAD : BARK]);
     const change = versions[id].changes[0];
     if (lineage.has(id) && change) {
       const label = change[lang];
-      const tagWidth = Array.from(label).length * 7.4 + 20;
+      const tagWidth = textWidth(label);
       const tx = Math.min(Math.max((px + cx) / 2, tagWidth / 2 + 4), width - tagWidth / 2 - 4);
       tags.push(pill(tx, (py + cy) / 2 + 4, label, "#fff", INK, tagWidth));
     }
@@ -123,14 +123,14 @@ export function drawTree(svg, index, familyId, highlightId, selectedId, lang, te
 
   const leaves = family.versions
     .filter((id) => versions[id].status !== "stopped" || id === root)
-    .map((id) => {
+    .flatMap((id) => {
       const [x, y] = xy(id);
-      const r = Math.min(9 + 5 * Math.sqrt(versions[id].reports), 24);
-      return [[x - r * 0.8, y - r * 0.35, r], [x + r * 0.8, y - r * 0.4, r * 0.92], [x, y - r * 0.95, r * 0.95]];
-    })
-    .flat();
+      const r = Math.min(10 + 5 * Math.sqrt(versions[id].reports), 25);
+      return [[x - r * 0.85, y - r * 0.3, r], [x + r * 0.85, y - r * 0.38, r * 0.92], [x, y - r * 0.98, r * 0.96]];
+    });
   parts.push(...leaves.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${INK}" stroke="${INK}" stroke-width="5"/>`));
   parts.push(...leaves.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${LEAF}"/>`));
+  parts.push(...leaves.map(([x, y, r]) => `<circle cx="${x - r * 0.3}" cy="${y - r * 0.35}" r="${r * 0.32}" fill="#a3dc8f"/>`));
   parts.push(...tags);
 
   for (const id of family.versions) {
@@ -141,9 +141,11 @@ export function drawTree(svg, index, familyId, highlightId, selectedId, lang, te
     const stopped = v.status === "stopped" && !mine;
     const name = v.changes[0]?.[lang] ?? text.startedHere;
     const label = [name, formatDate(v.first_seen, lang), text.reports(v.reports), mine ? text.you : ""].filter(Boolean).join(", ");
+    const control = interactive ? `role="button" tabindex="0" aria-pressed="${id === selectedId}" aria-label="${escape(label)}"` : "";
     parts.push(
-      `<g class="fruit${mine ? " mine" : ""}" data-vid="${id}" ${interactive ? `role="button" tabindex="0" aria-pressed="${id === selectedId}" aria-label="${escape(label)}"` : ""} transform="translate(${x} ${y})">` +
-        (mine ? `<circle class="pulse" r="19" fill="none" stroke="${CORAL}" stroke-width="3"/>` : "") +
+      `<g class="fruit${mine ? " mine" : ""}" data-vid="${id}" ${control} transform="translate(${x} ${y})">` +
+        (mine ? `<circle class="pulse" r="20" fill="none" stroke="${CORAL}" stroke-width="3"/>` : "") +
+        `<circle r="21.5" fill="#fff"/>` +
         `<circle r="19" fill="#fff" stroke="${INK}" stroke-width="${id === selectedId ? 4 : 2.5}"/>` +
         `<circle r="${id === selectedId ? 17 : 17.75}" fill="${mine ? CORAL : fill}" opacity="${stopped ? 0.45 : 1}"/>` +
         `<g fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="${stopped ? 0.6 : 1}">${ICONS[icon]}</g></g>`,
@@ -152,17 +154,66 @@ export function drawTree(svg, index, familyId, highlightId, selectedId, lang, te
 
   if (highlightId) {
     const [hx, hy] = xy(highlightId);
-    const w = Array.from(text.you).length * 7.6 + 24;
-    const tx = Math.min(Math.max(hx, w / 2 + 4), width - w / 2 - 4);
-    parts.push(pill(tx, hy - 42, text.you, CORAL, INK, w));
+    const w = textWidth(text.you, 7.6);
+    parts.push(pill(Math.min(Math.max(hx, w / 2 + 4), width - w / 2 - 4), hy - 44, text.you, CORAL, INK, w));
   }
-  const signW = Array.from(text.startedHere).length * 7.6 + 24;
-  const sx = Math.min(rx + 22 + signW / 2, width - signW / 2 - 4);
-  parts.push(pill(sx, ground - 18, text.startedHere, "#fff5d6", INK, signW));
+  if (sign) {
+    const w = textWidth(sign, 7.6);
+    parts.push(pill(Math.min(rx + 26 + w / 2, width - w / 2 - 4), height - 22, sign, "#fff5d6", INK, w));
+  }
+  return { markup: parts.join(""), width, height };
+}
 
-  svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+export function drawTree(svg, index, familyId, highlightId, selectedId, lang, text) {
+  const tree = treeMarkup(index, familyId, { highlightId, selectedId, lang, text, sign: text.startedHere });
+  svg.setAttribute("viewBox", `0 0 ${tree.width} ${tree.height + 12}`);
   svg.setAttribute("preserveAspectRatio", "xMidYMax meet");
-  svg.innerHTML =
-    `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3f2ff"/><stop offset="1" stop-color="#f8fcff"/></linearGradient></defs>` +
-    parts.join("");
+  svg.innerHTML = tree.markup;
+}
+
+// Every family planted side by side on one hill, bigger trees for more reports.
+export function drawGrove(svg, index, families, lang, text) {
+  const W = 760;
+  const H = 640;
+  const ground = H - 70;
+  const most = Math.max(...families.map((f) => f.reports));
+  const trees = families.map((f) => ({ f, tree: treeMarkup(index, f.id, { lang, text, interactive: false, minWidth: 150 }) }));
+  const tallest = Math.max(...trees.map(({ tree }) => tree.height));
+  const base = Math.min(W / trees.reduce((sum, { tree }) => sum + tree.width * 0.78, 0), (ground - 20) / tallest);
+  const sized = trees.map(({ f, tree }) => {
+    const s = Math.min(base * (0.72 + 0.28 * Math.sqrt(f.reports / most)), (ground - 20) / tree.height);
+    return { f, tree, s, w: tree.width * s };
+  });
+  // Trees share the width; their empty side padding may overlap a little.
+  const total = sized.reduce((sum, t) => sum + t.w, 0);
+  const squeeze = Math.min(1, W / total);
+  let cursor = (W - total * squeeze) / 2;
+  const parts = [];
+  let lastSign = { right: -Infinity, row: 1 };
+  for (const { f, tree, s, w } of sized) {
+    const cx = cursor + (w * squeeze) / 2;
+    cursor += w * squeeze;
+    const label = f.spreading ? `${f.name} ·` : f.name;
+    const sw = textWidth(label, 10.2) + (f.spreading ? 22 : 0);
+    const sx = Math.min(Math.max(cx, sw / 2 + 4), W - sw / 2 - 4);
+    // A sign that would touch its neighbour drops to the second row.
+    const row = sx - sw / 2 < lastSign.right + 8 && lastSign.row === 0 ? 1 : 0;
+    lastSign = { right: sx + sw / 2, row };
+    const sy = ground + 30 + row * 52;
+    const control = f.example === undefined ? "" : `data-example="${f.example}" role="button" tabindex="0"`;
+    const name = f.spreading ? `${f.name}, ${f.spreading}` : f.name;
+    parts.push(
+      `<g class="grove-tree" ${control} aria-label="${escape(name)}">` +
+        `<g transform="translate(${cx - (tree.width * s) / 2} ${ground - tree.height * s}) scale(${s})">${tree.markup}</g>` +
+        `<path d="M${cx} ${ground - 4} V${sy}" stroke="${INK}" stroke-width="2.5"/>` +
+        `<g transform="translate(${sx} ${sy})">` +
+        `<rect x="${-sw / 2}" y="0" width="${sw}" height="40" rx="13" fill="#fff5d6" stroke="${INK}" stroke-width="2.5"/>` +
+        `<text x="${f.spreading ? -9 : 0}" y="27" text-anchor="middle" font-size="19" font-weight="800" fill="${INK}">${escape(f.name)}</text>` +
+        (f.spreading ? `<circle cx="${sw / 2 - 18}" cy="20" r="6.5" fill="${CORAL}" stroke="${INK}" stroke-width="1.8"><title>${escape(f.spreading)}</title></circle>` : "") +
+        `</g></g>`,
+    );
+  }
+  svg.setAttribute("viewBox", `0 0 ${W} ${H + 96}`);
+  svg.setAttribute("preserveAspectRatio", "xMidYMax meet");
+  svg.innerHTML = parts.join("");
 }
