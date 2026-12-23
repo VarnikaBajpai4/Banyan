@@ -11,6 +11,15 @@ def test_phone_numbers_become_placeholders():
     assert "9876543210" not in out
 
 
+def test_foreign_and_dotted_numbers_become_placeholders():
+    assert template("text +44 7700 900123 now") == "text [number] now"
+    assert template("call (555) 123-4567 or 555.123.4567") == "call [number] or [number]"
+    assert template("on 2025-11-15 pay rs 2,000") == "on 2025-11-15 pay [amount]"
+    assert template("a/c XX116 and Aadhaar ***4206") == "a/c [number] and aadhaar [number]"
+    assert template("dear 70813XXXXX, msg @vip_help") == "dear [number], msg [handle]"
+    assert template("card 4477XXXXXXXX8006 and 977***70") == "card [number] and [number]"
+
+
 def test_amounts_become_placeholders():
     assert "[amount]" in template("Pay ₹25 today")
     assert "[amount]" in template("Earn Rs. 1,500 daily")

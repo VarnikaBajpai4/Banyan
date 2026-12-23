@@ -7,6 +7,7 @@ from .data import load_messages
 from .evaluate import time_travel
 from .index import build_index
 from .match import check
+from .reddit import import_reddit
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -21,6 +22,9 @@ def main(argv: list[str] | None = None) -> None:
     ev = sub.add_parser("eval", help="run the time-travel test")
     ev.add_argument("messages", type=Path)
     ev.add_argument("cutoff", type=date.fromisoformat)
+    imp = sub.add_parser("import-reddit", help="turn the Reddit scam reports into Banyan messages")
+    imp.add_argument("raw_dir", type=Path)
+    imp.add_argument("out", type=Path)
     args = parser.parse_args(argv)
 
     if args.command == "build":
@@ -32,14 +36,19 @@ def main(argv: list[str] | None = None) -> None:
     elif args.command == "check":
         index = json.loads(args.index.read_text(encoding="utf-8"))
         print(json.dumps(check(args.text, index), ensure_ascii=False, indent=2))
+    elif args.command == "import-reddit":
+        kept, seen = import_reddit(args.raw_dir, args.out)
+        print(f"{seen} reports read, {kept} distinct Indian messages kept -> {args.out}")
     else:
         r = time_travel(load_messages(args.messages), args.cutoff)
         label = "Example data, not real results" if r["example_data"] else "Real data"
         print(f"Time-travel test ({label}). Cutoff {r['cutoff']}.")
         print(f"All {r['all_messages']} messages after the cutoff, flagged as a scam: "
               f"family tree {r['all_tree_caught']}, blocklist {r['all_blocklist_caught']}.")
-        print(f"{r['new_versions']} new versions: family tree flagged {r['new_tree_caught']} and put "
-              f"{r['new_tree_right_family']} in the right family; blocklist flagged {r['new_blocklist_caught']}.")
+        right = (f"put {r['new_tree_right_family']} in the right family" if r["labelled"]
+                 else "the right family is not measured, because the data has no family labels")
+        print(f"{r['new_versions']} new versions: family tree flagged {r['new_tree_caught']}; {right}; "
+              f"blocklist flagged {r['new_blocklist_caught']}.")
 
 
 if __name__ == "__main__":

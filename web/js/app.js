@@ -6,8 +6,8 @@ import { drawGrove, drawTree, escape, formatDate } from "./tree.js";
 const $ = (id) => document.getElementById(id);
 const WORD = /\[[a-z:]+\]|[\p{L}\p{M}\p{N}_]+/gu;
 const PLACEHOLDER_NAMES = {
-  en: { amount: "amount", number: "number", email: "email", upi: "UPI ID", link: "link" },
-  hi: { amount: "रकम", number: "नंबर", email: "ईमेल", upi: "UPI ID", link: "लिंक" },
+  en: { amount: "amount", number: "number", email: "email", upi: "UPI ID", link: "link", handle: "username" },
+  hi: { amount: "रकम", number: "नंबर", email: "ईमेल", upi: "UPI ID", link: "लिंक", handle: "यूज़रनेम" },
 };
 
 let index = null;

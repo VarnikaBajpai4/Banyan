@@ -32,6 +32,7 @@ const CASES = [
   "Mom: did you eat?\n".repeat(150) + "Dear customer, your bank KYC expires today. Update now: bit.ly/x",
   "Dear customer,\u0085your bank KYC\u001fexpires today. Update now: bit.ly/x",
   "Win big 🎉🎉 today!! Visit 192.168.1.1/login and pay Rs. 1,00,000 to a/c 123456789012 🙏",
+  "Text +44 7700 900123 or call (555) 123-4567, or 555.123.4567, before 2025-11-15. Pay Rs 2,000 from a/c XX116, Aadhaar ***4206. Dear 70813XXXXX, ask @vip_help. Card 4477XXXXXXXX8006, 977***70.",
 ];
 
 for (const text of CASES) {

@@ -45,6 +45,16 @@ Then from `engine/`:
 ../.venv/bin/python -m banyan eval ../data/example/messages.jsonl 2026-07-01
 ```
 
+Real data: download the 7 `scam_data_pt*.csv.zip` files from [mobile-scam-analysis/mms-characterization](https://github.com/mobile-scam-analysis/mms-characterization/tree/main/scam_data) into `data/raw/` and unzip them there. Git ignores `data/raw/`. Then, from `engine/`:
+
+```bash
+../.venv/bin/python -m banyan import-reddit ../data/raw ../data/reddit/messages.jsonl
+```
+
+```bash
+../.venv/bin/python -m banyan eval ../data/reddit/messages.jsonl 2025-01-01
+```
+
 Website, from the repo root (it needs the index built first):
 
 ```bash
@@ -62,6 +72,7 @@ cd web && node --test
 - `web/`: the website. `js/clean.js`, `js/similarity.js`, `js/match.js` (the engine's checking, in JavaScript), `js/tree.js` (draws the family tree), `js/app.js` (the page), `js/text.js` (every English and Hindi string). `tests/parity.test.mjs` checks the JavaScript gives the same answers as Python.
 - `.github/workflows/pages.yml`: tests, builds and publishes the website on every push to `main`.
 - `data/example/messages.jsonl`: invented example messages, each marked `"example": true`. Not real data, and no result from it is a real result.
+- `data/reddit/messages.jsonl`: real Indian scam reports from Reddit, cleaned and with personal details hidden, made by `engine/banyan/reddit.py`. `data/raw/`: the downloaded source files (not in git).
 - `docs/design.md`: the design. `docs/PLAN.md`: architecture, parts and decisions. `docs/plans/`: build plans. `CONTEXT.md`: where things stand.
 
 ## Rules
@@ -70,3 +81,7 @@ cd web && node --test
 - A message is checked on the person's own phone. No raw message, phone number, name, account number or UPI ID is ever sent to or stored on a server.
 - Banyan never calls a message "safe" and never shows "100%".
 - Every number shown comes from the real pipeline. Example data is always labelled.
+
+## Data credit
+
+`data/reddit/messages.jsonl` is derived from the dataset of Lu, Medeiros, Butler and Traynor, "Read This Paper to Get $50 Million: An Analysis of Mobile Messaging Scams Using Reddit Data" ([arXiv 2605.16656](https://arxiv.org/abs/2605.16656), [data](https://github.com/mobile-scam-analysis/mms-characterization)), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes: only reports with Indian signs are kept; phone screen text and screenshot noise are removed; numbers, links, emails, UPI IDs and usernames are replaced with placeholders; repeated messages are kept once, at their earliest date.

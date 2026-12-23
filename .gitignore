@@ -5,3 +5,4 @@ engine/out/
 .DS_Store
 web/data/
 web/node_modules/
+data/raw/

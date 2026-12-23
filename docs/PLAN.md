@@ -34,7 +34,7 @@ flowchart LR
 
 | Part | What it does | Status |
 |---|---|---|
-| Data | Collect, clean, template and date scam messages | building: 46 invented example messages in `data/example/`; no real data yet |
+| Data | Collect, clean, template and date scam messages | building: 49 invented example messages in `data/example/`; 331 real Indian messages from the Reddit dataset in `data/reddit/`; family labels and Hindi data todo |
 | Engine | Versions, families, trees, typed changes, stages, tricks, verdict | building: v0 done except stages and the calibrated classifier |
 | Labels | Plain-word change labels and trick text (EN, HI) | building: rule-based labels in v0; local LLM polish later |
 | Time-travel test | Proves new-variant recall against blocklist and plain classifier | building: runs against the blocklist; plain classifier baseline todo |
@@ -87,3 +87,11 @@ Status is todo, building or done. Update the table and the diagram when a part c
 | 2026-12-22 | On the tree, only the branches leading to the user's version carry change tags; stopped versions stay in their own colours but faded | Tags on every branch crowded a phone screen; full grey made the example tree look dead because most example versions are old |
 | 2026-12-22 | Family names come from a small table keyed by the hand label (`web/js/text.js`) | The engine has no family names yet; real data will need names written per family |
 | 2026-12-22 | Home page is a grove scene: every known scam family planted as its own tree on one hill, sized by reports, with a wooden name sign; the result is a scene with the verdict and the tapped version floating either side of the user's family tree | The owner wanted the page to use its space and look crafted; drawing the families themselves fills the space with the product's real data instead of decoration |
+| 2026-12-22 | First real data: the Reddit scam dataset of Lu et al. (CC BY 4.0), filtered to reports with Indian signs | Searches found most "Indian scam" datasets are AI-written or undated, which would give fake trees; this one is real, dated (post time) and allows reuse with credit. It is English only and mostly from the US and Canada, so it gives 331 Indian messages |
+| 2026-12-22 | Rupee and INR signs are case-sensitive and must end the number | Lower-case matching kept parcel codes like "RS1234RU" and OCR misreads like "Inr" for the German "Ihr" |
+| 2026-12-22 | Screenshot noise is cut with a vocabulary built from the reports: a word seen in 25 or more reports is real; a message is trimmed to its first and last run of 3 real words and dropped if under 70% of its words are real | Status bars and misread icons leave junk at the edges and whole rows of garbage; the reports themselves tell real words from noise, with no dictionary to install |
+| 2026-12-22 | Phone and app screen text (WhatsApp privacy and disappearing-message notices, "not a contact", spam warnings) is removed by a phrase list found from the most repeated 5-word phrases | These phrases appear in many reports and made fake families |
+| 2026-12-22 | Redaction now also hides foreign and 3-3-4 phone numbers, part-masked numbers (XX1234, 4477XXXXXXXX8006) and @usernames, in both Python and JavaScript; the importer also hides 7 to 8 digit landline numbers | Real reports hold all of these. Landlines are hidden only in the importer, because in a pasted message a run that short can be an amount |
+| 2026-12-22 | A message from an unknown app gets channel "message", and a change to or from it is not a channel change | Most screenshots do not show which app the message came in |
+| 2026-12-22 | The cleaned real messages file is committed; the raw download is not | Anyone can rebuild the tree without the 83 MB download; the committed file holds no raw numbers or links |
+| 2026-12-22 | The time-travel test says "not measured" for family accuracy when the data has no family labels | A count of 0 would read as a result |

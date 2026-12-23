@@ -67,7 +67,8 @@ def typed_changes(parent: Version, child: Version) -> list[Change]:
     p_lang, c_lang = language(p), language(c)
     if p_lang != c_lang:
         changes.append(Change("language", f"{p_lang} → {c_lang}"))
-    if parent.channel != child.channel:
+    # "message" means the source did not say which app the message came in.
+    if parent.channel != child.channel and "message" not in (parent.channel, child.channel):
         changes.append(Change("channel", f"{parent.channel} → {child.channel}"))
 
     p_brands, c_brands = _brands(p), _brands(c)

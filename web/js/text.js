@@ -64,7 +64,7 @@ export const TEXT = {
     hindiShort: " (Hindi)",
     source: "Open source on GitHub",
     loadError: "Banyan could not load its scam data. Check your connection and reload the page.",
-    channel: { sms: "SMS", whatsapp: "WhatsApp", telegram: "Telegram" },
+    channel: { sms: "SMS", whatsapp: "WhatsApp", telegram: "Telegram", message: "Message" },
   },
   hi: {
     lang: "English",
@@ -130,7 +130,7 @@ export const TEXT = {
     hindiShort: " (हिंदी)",
     source: "GitHub पर ओपन सोर्स",
     loadError: "Banyan अपना स्कैम डेटा लोड नहीं कर सका। इंटरनेट देखें और पेज दोबारा खोलें।",
-    channel: { sms: "SMS", whatsapp: "WhatsApp", telegram: "Telegram" },
+    channel: { sms: "SMS", whatsapp: "WhatsApp", telegram: "Telegram", message: "मैसेज" },
   },
 };
 

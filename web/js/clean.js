@@ -16,6 +16,7 @@ export const PLACEHOLDER = "\\[[a-z:]+\\]";
 const PERSONAL = [
   [`[\\p{L}\\p{N}_.+-]+@[\\p{L}\\p{N}_-]+\\.[\\p{L}\\p{N}_.-]+`, "[email]"],
   [`[\\p{L}\\p{N}_.-]+@[a-zA-Z][a-zA-Z0-9]+${AFTER}`, "[upi]"],
+  [`(?<![\\p{L}\\p{N}_.])@${W}{3,}`, "[handle]"],
   [`${START}(?:https?://)?(?:www\\.)?(?:t|telegram)\\.me/${NS}*`, "[link:telegram]"],
   [`${START}(?:https?://)?(?:www\\.)?(?:wa\\.me|chat\\.whatsapp\\.com)/${NS}*`, "[link:whatsapp]"],
   [`${START}(?:https?://)?(?:bit\\.ly|tinyurl\\.com|cutt\\.ly|is\\.gd|rb\\.gy|t\\.co|shorturl\\.at)/${NS}*`, "[link:short]"],
@@ -26,7 +27,12 @@ const PERSONAL = [
       `|${BEFORE}(?:[a-z0-9-]+\\.)+(?:${KNOWN_TLDS})${AFTER}`,
     "[link:web]",
   ],
-  [`(?<!${D})(?:\\+?91[${SPACE}-]?|0)?[6-9]${D}{4}[${SPACE}-]?${D}{5}(?!${D})|(?<![\\p{Nd}₹])${D}{9,18}(?!${D})`, "[number]"],
+  [
+    `(?<!${D})(?:\\+?91[${SPACE}-]?|0)?[6-9]${D}{4}[${SPACE}-]?${D}{5}(?!${D})|(?<![\\p{Nd}₹])${D}{9,18}(?!${D})` +
+      `|\\+${D}{1,3}(?:[ ().-]*${D}){7,14}(?!${D})|(?<!${D})\\(?${D}{3}\\)?[ .-]${D}{3}[ .-]${D}{4}(?!${D})` +
+      `|(?<![\\p{L}\\p{N}_*])(?:${D}{1,6}[*x]{3,}${D}{0,6}|[*x]{2,}${D}{2,6})(?![\\p{L}\\p{N}_*])`,
+    "[number]",
+  ],
 ].map(([pattern, placeholder]) => [new RegExp(pattern, "giu"), placeholder]);
 
 const AMOUNT = new RegExp(

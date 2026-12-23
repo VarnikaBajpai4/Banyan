@@ -41,4 +41,5 @@ def time_travel(messages: list[Message], cutoff: date) -> dict:
         ),
         "new_blocklist_caught": sum(v.template in seen for v in new_versions),
         "example_data": index["example"],
+        "labelled": any(m.family_hint for m in messages),
     }
