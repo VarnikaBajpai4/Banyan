@@ -1,5 +1,6 @@
 // Port of engine/banyan/match.py. Keep the two in step: web/tests/parity.test.mjs compares them.
 import { PLACEHOLDER, SPACE, template } from "./clean.js";
+import { classify } from "./categories.js";
 import { jaccard, shingles } from "./similarity.js";
 
 export const MAX_CHARS = 2000;
@@ -10,9 +11,15 @@ const MAX_SHOWN = 0.99;
 const PLACEHOLDER_RE = new RegExp(PLACEHOLDER, "g");
 const LINE_BREAK = new RegExp("\\r\\n|[\\n\\r\\v\\f\\x1c-\\x1e\\x85\\u2028\\u2029]", "u");
 
-const result = (status, tpl, best = null, relatives = [], label = null) => ({
-  status, template: tpl, best, relatives, confidence_label: label,
+const result = (status, tpl, best = null, relatives = [], label = null, category = null) => ({
+  status, template: tpl, best, relatives, confidence_label: label, category,
 });
+
+function categoryOf(tpl, index) {
+  if (!index.category_model) return null;
+  const [score, id] = classify(tpl, index.category_model);
+  return { id, score: Math.min(Math.round(score * 100) / 100, MAX_SHOWN) };
+}
 
 const SPACES = new RegExp(`[${SPACE}]+`, "u");
 const wordsOutsidePlaceholders = (tpl) => tpl.replace(PLACEHOLDER_RE, " ").split(SPACES).filter(Boolean).length;
@@ -52,7 +59,9 @@ export function check(text, index) {
     family: index.versions[vid].family,
     similarity: Math.min(Math.round(sim * 100) / 100, MAX_SHOWN),
   }));
-  if (!scored.length || scored[0][0] < MATCH_AT) return result("no_family", tpl, null, relatives, "not sure");
+  const category = categoryOf(tpl, index);
+  if (!scored.length || scored[0][0] < MATCH_AT) return result("no_family", tpl, null, relatives, "not sure", category);
   const [bestSim, best] = scored[0];
-  return result("match", tpl, best, relatives, bestSim >= VERY_LIKELY_AT ? "very likely a scam" : "likely a scam");
+  const label = bestSim >= VERY_LIKELY_AT ? "very likely a scam" : "likely a scam";
+  return result("match", tpl, best, relatives, label, category);
 }

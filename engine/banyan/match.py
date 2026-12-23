@@ -1,5 +1,6 @@
 import re
 
+from .categories import classify
 from .clean import PLACEHOLDER, template
 from .similarity import jaccard, shingles
 
@@ -12,8 +13,20 @@ MAX_SHOWN = 0.99
 _PLACEHOLDER = re.compile(PLACEHOLDER)
 
 
-def _result(status: str, tpl: str, best=None, relatives=(), label=None) -> dict:
-    return {"status": status, "template": tpl, "best": best, "relatives": list(relatives), "confidence_label": label}
+def _result(status: str, tpl: str, best=None, relatives=(), label=None, category=None) -> dict:
+    return {
+        "status": status, "template": tpl, "best": best, "relatives": list(relatives), "confidence_label": label,
+        "category": category,
+    }
+
+
+def _category(tpl: str, index: dict) -> dict | None:
+    """The closest scam category, from the classifier in the index. It always picks one, so the page
+    must decide when the score is too low to show; that bar needs normal messages to set."""
+    if "category_model" not in index:
+        return None
+    cid, score = classify(tpl, index["category_model"])
+    return {"id": cid, "score": min(round(score, 2), MAX_SHOWN)}
 
 
 def _words_outside_placeholders(tpl: str) -> int:
@@ -48,8 +61,9 @@ def check(text: str, index: dict) -> dict:
         {"version": vid, "family": index["versions"][vid]["family"], "similarity": min(round(sim, 2), MAX_SHOWN)}
         for sim, vid in scored[:4]
     ]
+    category = _category(tpl, index)
     if not scored or scored[0][0] < MATCH_AT:
-        return _result("no_family", tpl, relatives=relatives, label="not sure")
+        return _result("no_family", tpl, relatives=relatives, label="not sure", category=category)
     best_sim, best = scored[0]
     label = "very likely a scam" if best_sim >= VERY_LIKELY_AT else "likely a scam"
-    return _result("match", tpl, best, relatives, label)
+    return _result("match", tpl, best, relatives, label, category)

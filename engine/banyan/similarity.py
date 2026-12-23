@@ -15,6 +15,8 @@ def shingles(text: str, n: int = 3) -> frozenset[str]:
 
 
 _WORD = re.compile(r"\[[a-z:]+\]|[\wऀ-ॿ]+")
+# A decimal digit in any script (Unicode Nd), the same set as JavaScript's \p{Nd}.
+_DIGIT = re.compile(r"\d")
 # Very common English and Hinglish words carry no family signal.
 _STOP = frozenset(
     "a an the and or to of in on for from at is are be will was your you we our us i am it its "
@@ -32,7 +34,7 @@ def letter_groups(text: str, n: int = 4) -> list[str]:
     stop words are left out, so the groups carry the wording of the scam and survive rewording."""
     kept = [
         w for w in _WORD.findall(text)
-        if len(w) >= 3 and w not in _STOP and not w.startswith("[") and not any(c.isdigit() for c in w)
+        if len(w) >= 3 and w not in _STOP and not w.startswith("[") and not _DIGIT.search(w)
     ]
     joined = " ".join(kept)
     return [joined[i : i + n] for i in range(len(joined) - n + 1)]

@@ -38,9 +38,9 @@ def train(messages: list[Message], categories: dict) -> dict:
     return {"idf": idf, "unseen": unseen, "centroids": {cid: unit(total) for cid, total in sums.items()}}
 
 
-def classify(text: str, model: dict) -> tuple[str, float]:
-    """The closest category and its cosine similarity. Ties go to the first id alphabetically."""
-    vector = weigh(letter_groups(template(text)), model["idf"], model["unseen"])
+def classify(tpl: str, model: dict) -> tuple[str, float]:
+    """The closest category to a template, and its cosine similarity. Ties go to the first id alphabetically."""
+    vector = weigh(letter_groups(tpl), model["idf"], model["unseen"])
     scores = sorted(((cosine(vector, c), cid) for cid, c in model["centroids"].items()), key=lambda s: (-s[0], s[1]))
     best, cid = scores[0]
     return cid, best

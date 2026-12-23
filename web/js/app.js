@@ -119,11 +119,25 @@ function drawSelection() {
   $("detail").innerHTML = versionDetail(current.selected);
 }
 
-function verdictHtml(kind, title, body) {
+// The classifier always picks some category, so a low score shows none. 0.1 is a placeholder
+// until normal messages exist to set the bar.
+const SHOW_CATEGORY_AT = 0.1;
+
+// The verdict card leads with the scam category and its advice when the classifier is sure enough.
+// Without one, the verdict itself is the heading.
+function categoryHtml(kind, verdict, result, lead = "") {
   const steps = t().firstSteps.map((step) => `<li>${ICON.cross}${step}</li>`).join("");
+  const c = result.category?.score >= SHOW_CATEGORY_AT ? index.categories[result.category.id] : null;
+  const head = c ? `<p class="kicker">${verdict}</p>` : `<h2>${verdict}</h2>`;
+  const body = c
+    ? `${lead}<h2>${escape(c[lang].name)}</h2>
+       ${c.first_seen ? `<p class="since">${escape(t().since(date(c.first_seen), c.reports))}</p>` : ""}
+       <div class="advice"><h3>${t().spotTitle}</h3><p>${escape(c[lang].spot)}</p>
+       <h3>${t().doTitle}</h3><p>${escape(c[lang].do)}</p></div>`
+    : lead;
   return `<section class="verdict sticker ${kind}">
-    <div class="badge">${kind === "unsure" ? ICON.unsure : ICON.alert}</div>
-    <h2>${title}</h2>${body}
+    <div class="verdict-head"><div class="badge">${kind === "unsure" ? ICON.unsure : ICON.alert}</div>${head}</div>
+    ${body}
     <ul class="first-steps">${steps}</ul>
     <p class="lost">${t().lostBefore} <a class="call" href="tel:1930">1930</a> ${t().lostAfter}</p></section>`;
 }
@@ -140,13 +154,13 @@ function resultHtml() {
   if (result.status === "no_text") return `<div class="wrap"><p class="hint">${t().noText}</p></div>`;
   if (result.status === "too_short") return `<div class="wrap"><p class="hint">${t().tooShort}</p></div>`;
 
-  const doBlock = `<section class="block"><h2>${t().doTitle}</h2><ol class="do">${t().do.map((d) => `<li>${d}</li>`).join("")}</ol></section>`;
+  const doBlock = `<section class="block"><h2>${t().afterTitle}</h2><ol class="do">${t().after.map((d) => `<li>${d}</li>`).join("")}</ol></section>`;
   const how12 = `
     <li><h3>${t().how1}</h3><p class="quiet">${t().how1Hint}</p><p class="tpl">${showPlaceholders(result.template)}</p></li>
     <li><h3>${t().how2}</h3><p class="quiet">${t().how2Hint}</p><ul class="bars">${relativesList(result)}</ul></li>`;
 
   if (result.status === "no_family") {
-    return `<section class="scene">${HILL}<div class="wrap scene-solo">${verdictHtml("unsure", t().verdict["not sure"], `<p>${t().noFamily}</p>`)}</div></section>
+    return `<section class="scene">${HILL}<div class="wrap scene-solo">${categoryHtml("unsure", t().verdict["not sure"], result, `<p class="looks">${result.category?.score >= SHOW_CATEGORY_AT ? t().looksLike : t().noFamily}</p>`)}</div></section>
       ${storyHtml(`<section class="block how-block"><h2>${t().howTitle}</h2><ol class="how">${how12}</ol></section>${doBlock}`)}`;
   }
 
@@ -159,9 +173,9 @@ function resultHtml() {
   return `
     <section class="scene">${HILL}
       <div class="wrap scene-grid">
-        ${verdictHtml("alert", t().verdict[result.confidence_label], familyLine)}
+        ${categoryHtml("alert", t().verdict[result.confidence_label], result)}
         <div class="stage">
-          <div class="stage-head"><h2>${t().treeTitle}</h2><p>${t().treeHint}</p></div>
+          <div class="stage-head"><h2>${t().proofTitle}</h2>${familyLine}<p>${t().treeHint}</p></div>
           <svg id="tree" role="group" aria-label="${escape(t().treeTitle)}"></svg>
         </div>
         <aside id="detail" class="detail sticker" aria-live="off"></aside>

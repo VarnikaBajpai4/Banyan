@@ -5,6 +5,7 @@ import pytest
 
 from conftest import EXAMPLE
 from banyan.categories import DEFAULT, category_of, classify, load_categories, train
+from banyan.clean import template
 from banyan.data import load_messages
 from banyan.evaluate import category_test
 from banyan.index import build_index
@@ -30,8 +31,8 @@ def test_a_family_in_two_categories_is_refused(tmp_path):
 
 def test_classifier_places_unseen_wording_in_the_right_category():
     model = train(load_messages(EXAMPLE), load_categories())
-    assert classify("Your SBI account will be blocked today, update your PAN and KYC now", model)[0] == "account_blocking"
-    assert classify("Part time job from home, like videos and give hotel ratings, earn daily", model)[0] == "job_task"
+    assert classify(template("Your SBI account will be blocked today, update your PAN and KYC now"), model)[0] == "account_blocking"
+    assert classify(template("Part time job from home, like videos and give hotel ratings, earn daily"), model)[0] == "job_task"
 
 
 def test_category_test_counts_rescues_where_the_tree_missed():

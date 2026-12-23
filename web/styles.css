@@ -126,13 +126,20 @@ textarea:focus-visible { outline: 3px solid var(--coral); outline-offset: 0; }
 .scene { padding: var(--s6) 0 0; }
 .scene-grid, .scene-solo { position: relative; z-index: 1; display: grid; gap: var(--s5); }
 .scene-solo { padding-bottom: 120px; max-width: 760px; }
-.verdict { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: center; padding: var(--s5); align-self: start; }
+.verdict { padding: var(--s5); align-self: start; }
 .verdict.alert { background: #fff2ef; }
 .verdict.unsure { background: #fffaeb; }
-.verdict > :not(.badge, h2) { grid-column: 1 / -1; }
+.verdict-head { display: flex; align-items: center; gap: 14px; }
 .badge svg { display: block; width: 58px; height: 58px; }
-.verdict h2 { font-size: clamp(1.8rem, 1.4rem + 1.4vw, 2.5rem); line-height: 1; margin: 0; }
-.verdict-family { margin-top: var(--s4); font-size: 1.05rem; }
+.verdict h2 { font-size: clamp(1.7rem, 1.3rem + 1.3vw, 2.3rem); line-height: 1.05; margin: 0; }
+.verdict-head + h2, .verdict .looks + h2 { margin-top: var(--s3); }
+.verdict .kicker { margin: 0; font-weight: 800; font-size: 0.95rem; letter-spacing: 0.02em; text-transform: uppercase; }
+.verdict .since { margin: var(--s2) 0 0; color: var(--soft); font-size: 0.95rem; }
+.verdict .looks { margin: var(--s3) 0 0; font-size: 1.05rem; }
+.advice { margin-top: var(--s4); padding-top: var(--s3); border-top: 2px dashed rgba(43, 43, 58, 0.25); }
+.advice h3 { margin: var(--s3) 0 4px; font-size: 1rem; }
+.advice h3:first-child { margin-top: 0; }
+.advice p { margin: 0; line-height: 1.45; }
 .first-steps { display: flex; flex-wrap: wrap; gap: var(--s2); margin: var(--s4) 0 0; padding: 0; list-style: none; }
 .first-steps li {
   display: inline-flex; align-items: center; gap: 8px; padding: 4px 14px 4px 6px; font-weight: 700;
@@ -148,6 +155,8 @@ textarea:focus-visible { outline: 3px solid var(--coral); outline-offset: 0; }
 .stage { display: flex; flex-direction: column; align-items: center; padding-bottom: 46px; min-width: 0; }
 .stage-head { text-align: center; margin-bottom: var(--s3); }
 .stage-head p { color: var(--soft); font-size: 0.95rem; max-width: 40ch; margin: 0 auto; }
+.stage-head .verdict-family { margin: 4px auto 2px; font-size: 1.05rem; color: var(--ink); }
+.stage-head .quiet { margin: 0 auto var(--s2); }
 #tree { display: block; width: 100%; height: auto; max-height: 720px; overflow: visible; }
 .fruit { cursor: pointer; }
 .fruit.mine .pulse { animation: pulse 2s var(--ease) infinite; transform-box: fill-box; transform-origin: center; }

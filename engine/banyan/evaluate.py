@@ -82,7 +82,7 @@ def category_test(messages: list[Message], cutoff: date, categories: dict) -> di
     for m in after:
         r = check(m.text, index)
         family_ok = r["status"] == "match" and index["versions"][r["best"]]["family_hint"] == m.family_hint
-        category_ok = classify(m.text, model)[0] == of[m.family_hint]
+        category_ok = classify(template(m.text), model)[0] == of[m.family_hint]
         right_family += family_ok
         right_category += category_ok
         rescued += category_ok and not family_ok

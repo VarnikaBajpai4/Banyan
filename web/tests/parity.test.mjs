@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 
 import { template } from "../js/clean.js";
 import { check } from "../js/match.js";
+import { letterGroups } from "../js/similarity.js";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const engine = join(root, "engine");
@@ -43,9 +44,18 @@ for (const text of CASES) {
     assert.equal(js.template, py.template);
     assert.equal(js.best, py.best);
     assert.equal(js.confidence_label, py.confidence_label);
+    assert.deepEqual(js.category, py.category);
     assert.deepEqual(js.relatives.map((r) => r.version), py.relatives.map((r) => r.version));
   });
 }
+
+test("letter groups match Python on mixed scripts, digits and emoji", () => {
+  const text = "आपका PAN कार्ड ब्लॉक, rs500 २०२५ part-time job 🎉 [link:web] the jobs";
+  const py = JSON.parse(execFileSync(python, ["-c",
+    "import json,sys; from banyan.similarity import letter_groups; print(json.dumps(letter_groups(sys.argv[1])))", text,
+  ], { cwd: engine, encoding: "utf8" }));
+  assert.deepEqual(letterGroups(text), py);
+});
 
 test("cleaning hides personal details and Devanagari digits", () => {
   assert.equal(template("call ९८७६५४३२१० now"), "call [number] now");

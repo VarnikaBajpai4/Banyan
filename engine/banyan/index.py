@@ -1,6 +1,6 @@
 from datetime import date
 
-from .categories import category_of
+from .categories import category_of, train
 from .changes import change_label, language, typed_changes
 from .data import Message
 from .families import group_families
@@ -70,6 +70,8 @@ def build_index(messages: list[Message], categories: dict | None = None) -> dict
     }
     if categories:
         index["categories"] = {cid: _category_summary(cid, c, versions) for cid, c in categories.items()}
+        if any(m.family_hint in of for m in messages):
+            index["category_model"] = train(messages, categories)
     return index
 
 
