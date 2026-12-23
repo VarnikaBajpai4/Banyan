@@ -8,14 +8,14 @@ Last updated: 2026-12-22.
 
 - Website v1 is live at https://varnikabajpai4.github.io/Banyan/. It still runs on the invented example data (`data/example/`). Each push to `main` tests, builds and redeploys it.
 - Real data is in: `banyan import-reddit` turns the Reddit scam dataset (CC BY 4.0, 211,539 reports, 2020 to 2025) into 331 distinct Indian messages in `data/reddit/messages.jsonl`. The raw files sit in `data/raw/` (not in git; download steps in `README.md`). 38 engine tests and 15 parity tests pass.
-- First real result, and it is weak: 331 messages make 325 versions and 270 families, so most messages stand alone. Real families do appear: a parcel family that moves from USPS to India Post (16 versions), a KYC family that moves from Paytm to SIM cards to BSNL and MTNL (10), MetaMask KYC (4) and job task scams (two families of 5 that should be one).
-- Time-travel test on real data, cutoff 2025-01-01: of 111 messages after it the tree flags 3, a blocklist 0. Family accuracy is not measured, because the real data has no family labels yet.
-- Why it is weak: the version and family rules compare exact words and letter groups, and real scammers reword each message. The thresholds were tuned on clean invented data.
+- Family labels: `data/reddit/labels.csv` gives 133 of the 331 real messages a family, in 17 families (job task 62, parcel address 21, bank KYC 7, KBC lottery 5, MetaMask KYC 5, and smaller ones). The rest are one-offs, noise or not scams. **This is a first pass that the owner has not checked yet.**
+- Real result with labels (cutoff 2025-01-01): of 111 messages after the cutoff the tree flags 3, a blocklist 0; of 28 labelled new versions the tree puts 1 in the right family.
+- Family test (all 133 labelled messages): of 2,176 pairs with the same label the engine joins 240; of 261 pairs it joins, 240 share a label. So the engine is precise but splits real families apart: the version and family rules compare exact words and letter groups, and real scammers reword each message. The thresholds were tuned on clean invented data.
 
 ## Next
 
-1. Label families by hand for the 331 real messages, so family accuracy can be measured.
-2. Engine v1: a similarity that survives rewording (TF-IDF or small offline embeddings) for families and matching, re-tuned on the real labels; the plain-classifier baseline for the time-travel test; multilingual families.
+1. The owner checks the labels in `data/reddit/labels.csv`: is each family one scam script, and should any unlabelled message join a family?
+2. Engine v1: a similarity that survives rewording (TF-IDF or small offline embeddings) for families and matching. Goal: raise the 240 joined same-label pairs while keeping wrong joins near 21; then the plain-classifier baseline for the time-travel test, and multilingual families.
 3. More Indian data: messages from family and friends, with dates, especially Hindi and Hinglish (the Reddit data is English only).
 4. Switch the website to real data once families hold together, with a name for each family.
 5. Website v2: read screenshots (OCR in the browser), the Android share menu (PWA), share cards, family pages and scam weather.

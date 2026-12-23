@@ -2,7 +2,7 @@ import csv
 import json
 
 from banyan import reddit
-from banyan.reddit import channel, clean_screen_text, import_reddit, parse_date, vocabulary
+from banyan.reddit import channel, clean_screen_text, import_reddit, parse_date, read_labels, vocabulary
 
 HEADER = ["Extracted Text", "Phone Number", "Email", "timestamp", "Semantically Cleaned Text", "cleaned", "cluster"]
 KYC = "12:14 oH) La Dear customer your SBI KYC is pending. Update today or your account will be blocked. Call +91 98765 43210"
@@ -47,8 +47,21 @@ def test_import_keeps_indian_reports_once_at_the_earliest_date(tmp_path, monkeyp
         [[KYC.replace("98765 43210", "91234 56789"), "", "", "1/5/25 10:00"], [KYC, "", "", ""], ["cut row"]],
     )
     out = tmp_path / "messages.jsonl"
-    assert import_reddit(tmp_path, out) == (1, 5)
+    assert import_reddit(tmp_path, out) == (1, 5, 0)
     (row,) = [json.loads(line) for line in out.read_text().splitlines()]
     assert row["date"] == "2025-01-05"
     assert row["channel"] == "message"
     assert "98765" not in row["text"] and "91234" not in row["text"]
+
+
+def test_labels_become_family_hints(tmp_path, monkeypatch):
+    monkeypatch.setattr(reddit, "MIN_REPORTS", 1)
+    write_parts(tmp_path, [[KYC, "", "", "2025-03-10T06:00:00Z"]], [])
+    out = tmp_path / "messages.jsonl"
+    import_reddit(tmp_path, out)
+    mid = json.loads(out.read_text())["id"]
+    (tmp_path / "labels.csv").write_text(f"id,family,text\n{mid},sim_kyc,x\nrother, ,y\n", encoding="utf-8")
+    labels = read_labels(tmp_path / "labels.csv")
+    assert labels == {mid: "sim_kyc"}
+    assert import_reddit(tmp_path, out, labels) == (1, 1, 1)
+    assert json.loads(out.read_text())["family_hint"] == "sim_kyc"

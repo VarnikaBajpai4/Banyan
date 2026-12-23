@@ -48,7 +48,7 @@ Then from `engine/`:
 Real data: download the 7 `scam_data_pt*.csv.zip` files from [mobile-scam-analysis/mms-characterization](https://github.com/mobile-scam-analysis/mms-characterization/tree/main/scam_data) into `data/raw/` and unzip them there. Git ignores `data/raw/`. Then, from `engine/`:
 
 ```bash
-../.venv/bin/python -m banyan import-reddit ../data/raw ../data/reddit/messages.jsonl
+../.venv/bin/python -m banyan import-reddit ../data/raw ../data/reddit/messages.jsonl --labels ../data/reddit/labels.csv
 ```
 
 ```bash
@@ -73,6 +73,7 @@ cd web && node --test
 - `.github/workflows/pages.yml`: tests, builds and publishes the website on every push to `main`.
 - `data/example/messages.jsonl`: invented example messages, each marked `"example": true`. Not real data, and no result from it is a real result.
 - `data/reddit/messages.jsonl`: real Indian scam reports from Reddit, cleaned and with personal details hidden, made by `engine/banyan/reddit.py`. `data/raw/`: the downloaded source files (not in git).
+- `data/reddit/labels.csv`: hand-written family labels for the real messages (`id`, `family`, then the date and the start of the text to read while labelling). A blank family means no label: a one-off message, noise, or not a scam. Edit it in any spreadsheet, then rerun the import.
 - `docs/design.md`: the design. `docs/PLAN.md`: architecture, parts and decisions. `docs/plans/`: build plans. `CONTEXT.md`: where things stand.
 
 ## Rules

@@ -34,7 +34,7 @@ flowchart LR
 
 | Part | What it does | Status |
 |---|---|---|
-| Data | Collect, clean, template and date scam messages | building: 49 invented example messages in `data/example/`; 331 real Indian messages from the Reddit dataset in `data/reddit/`; family labels and Hindi data todo |
+| Data | Collect, clean, template and date scam messages | building: 49 invented example messages in `data/example/`; 331 real Indian messages from the Reddit dataset in `data/reddit/`, 133 with first-pass family labels; label check and Hindi data todo |
 | Engine | Versions, families, trees, typed changes, stages, tricks, verdict | building: v0 done except stages and the calibrated classifier |
 | Labels | Plain-word change labels and trick text (EN, HI) | building: rule-based labels in v0; local LLM polish later |
 | Time-travel test | Proves new-variant recall against blocklist and plain classifier | building: runs against the blocklist; plain classifier baseline todo |
@@ -95,3 +95,7 @@ Status is todo, building or done. Update the table and the diagram when a part c
 | 2026-12-22 | A message from an unknown app gets channel "message", and a change to or from it is not a channel change | Most screenshots do not show which app the message came in |
 | 2026-12-22 | The cleaned real messages file is committed; the raw download is not | Anyone can rebuild the tree without the 83 MB download; the committed file holds no raw numbers or links |
 | 2026-12-22 | The time-travel test says "not measured" for family accuracy when the data has no family labels | A count of 0 would read as a result |
+| 2026-12-23 | Real messages get IDs from a hash of their cleaned template, not their row number | Labels are keyed by ID, so they must survive a rerun of the import. A cleaning change still changes IDs, and the import warns when labels stop matching |
+| 2026-12-23 | Family labels live in `data/reddit/labels.csv` (id, family, date, text start), separate from the generated messages file | The import regenerates the messages file; labels written by hand must not be overwritten, and a CSV is easy to check in a spreadsheet |
+| 2026-12-23 | A family label means one scam script (for example job task, SIM KYC, bank KYC), not a broad type; one-offs, noise and non-scams get no label | The engine builds lineages of one script. Unlabelled messages are left out of family scoring, so noise cannot count for or against the engine |
+| 2026-12-23 | Add a family test: over all labelled message pairs, count same-label pairs the engine joins and joined pairs that share a label | The time-travel test only scores new versions the tree flags, which is a handful on real data; pair counts measure the families directly and show the trade-off engine v1 must improve |

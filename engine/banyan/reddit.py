@@ -13,6 +13,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 from .clean import redact, template
+from .versions import stable_id
 
 # Signs that a report is about an Indian scam, checked before redaction hides numbers.
 # Rupee amounts are case-sensitive and must end the number, so "RS1234RU" tracking codes and
@@ -106,8 +107,15 @@ def read_rows(raw_dir: Path):
                     yield row
 
 
-def import_reddit(raw_dir: Path, out: Path) -> tuple[int, int]:
+def read_labels(path: Path) -> dict[str, str]:
+    """Hand-written family labels: a CSV with id and family columns. A blank family means no label."""
+    with path.open(newline="", encoding="utf-8") as fh:
+        return {row["id"]: row["family"].strip() for row in csv.DictReader(fh) if row["family"].strip()}
+
+
+def import_reddit(raw_dir: Path, out: Path, labels: dict[str, str] | None = None) -> tuple[int, int, int]:
     """Write the Indian reports as Banyan messages, one per distinct template, at its earliest date."""
+    labels = labels or {}
     vocab = vocabulary(row[0] for row in read_rows(raw_dir))
     earliest: dict[str, tuple[date, str, str]] = {}
     seen = 0
@@ -126,7 +134,10 @@ def import_reddit(raw_dir: Path, out: Path) -> tuple[int, int]:
     rows = sorted(earliest.values())
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", encoding="utf-8") as fh:
-        for n, (day, text, chan) in enumerate(rows, 1):
-            row = {"id": f"r{n:05d}", "text": text, "channel": chan, "date": day.isoformat(), "source": "reddit"}
+        for day, text, chan in rows:
+            mid = stable_id("r", template(text))
+            row = {"id": mid, "text": text, "channel": chan, "date": day.isoformat(), "source": "reddit"}
+            if mid in labels:
+                row["family_hint"] = labels[mid]
             fh.write(json.dumps(row, ensure_ascii=False) + "\n")
-    return len(rows), seen
+    return len(rows), seen, sum(stable_id("r", template(text)) in labels for _, text, _ in rows)

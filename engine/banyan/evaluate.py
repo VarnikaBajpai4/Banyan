@@ -1,7 +1,9 @@
 from datetime import date
+from itertools import combinations
 
 from .clean import template
 from .data import Message
+from .families import group_families
 from .index import build_index
 from .match import check
 from .versions import group_versions
@@ -39,7 +41,28 @@ def time_travel(messages: list[Message], cutoff: date) -> dict:
         "new_tree_right_family": sum(
             bool(v.family_hint) and index["versions"][r["best"]]["family_hint"] == v.family_hint for v, r in matched
         ),
+        "new_labelled": sum(bool(v.family_hint) for v in new_versions),
         "new_blocklist_caught": sum(v.template in seen for v in new_versions),
         "example_data": index["example"],
         "labelled": any(m.family_hint for m in messages),
+    }
+
+
+def family_pairs(messages: list[Message]) -> dict:
+    """Compare the engine's families with the hand labels, over every pair of labelled messages.
+
+    Same-label pairs the engine joins measure how well families hold together; joined pairs
+    that share a label measure how often the engine joins the right things.
+    """
+    family_of = {}
+    for fid, versions in group_families(group_versions(messages)).items():
+        for v in versions:
+            family_of.update(dict.fromkeys(v.message_ids, fid))
+    labelled = [m for m in messages if m.family_hint]
+    pairs = [(a.family_hint == b.family_hint, family_of[a.id] == family_of[b.id]) for a, b in combinations(labelled, 2)]
+    return {
+        "labelled": len(labelled),
+        "same_label": sum(label for label, _ in pairs),
+        "same_label_joined": sum(label and joined for label, joined in pairs),
+        "joined": sum(joined for _, joined in pairs),
     }
