@@ -10,7 +10,7 @@ A banyan tree drops new roots from its branches and grows new trunks. Scams spre
 
 ## How it works
 
-1. Each message is cleaned: phone numbers, UPI IDs, emails and the unique part of links are removed, and amounts become `[amount]`.
+1. A message is pasted, or read from a screenshot on the phone with Tesseract.js (English and Hindi). Each message is cleaned: phone numbers, UPI IDs, emails and the unique part of links are removed, and amounts become `[amount]`.
 2. Near-identical messages form a **version**.
 3. Versions form a **family** when they are linked by a chain of close pairs. A pair is close if it shares enough whole words (near copies) or enough rare letter groups, weighted by TF-IDF (reworded copies).
 4. Inside a family, each version's **parent** is the earlier version it is most similar to. That gives the tree.
@@ -95,7 +95,7 @@ cd web && node --test
 ## Rules
 
 - Free to run: no paid API, model, hosting or service.
-- A message is checked on the person's own phone. No raw message, phone number, name, account number or UPI ID is ever sent to or stored on a server.
+- A message is checked on the person's own phone. No raw message, screenshot, phone number, name, account number or UPI ID is ever sent to or stored on a server. The screenshot reader (Tesseract.js 7.0.0 and its English and Hindi data, about 6 MB) is downloaded from the jsDelivr CDN only when someone first adds a screenshot.
 - Banyan never calls a message "safe" and never shows "100%".
 - Every number shown comes from the real pipeline. Example data is always labelled.
 

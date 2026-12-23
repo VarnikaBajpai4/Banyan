@@ -1,6 +1,7 @@
 import { template } from "./clean.js";
 import { check } from "./match.js";
 import { EXAMPLE_MESSAGES, FAMILY_NAMES, SIGN_NAMES, TEXT, TRICKS } from "./text.js";
+import { readImage } from "./ocr.js";
 import { drawGrove, drawTree, escape, formatDate, subtree } from "./tree.js";
 
 const $ = (id) => document.getElementById(id);
@@ -241,6 +242,43 @@ function tryExample(e) {
   run(EXAMPLE_MESSAGES[i]);
 }
 $("examples").addEventListener("click", tryExample);
+
+// A screenshot (picked, pasted or dropped) is read on the phone, then checked like pasted text.
+async function readShot(file) {
+  if (!file?.type.startsWith("image/") || $("shot").disabled) return;
+  const status = $("shot-status");
+  $("shot").disabled = $("check").disabled = true;
+  try {
+    const text = (await readImage(file, (stage, p) => {
+      status.textContent = t()[stage === "reading" ? "shotReading" : "shotLoading"](Math.round(p * 100));
+    })).trim();
+    if (!text) throw new Error("no text found");
+    status.textContent = t().shotHint;
+    $("message").value = text;
+    if (index) run(text);
+  } catch (err) {
+    console.error("Screenshot reading failed:", err);
+    status.textContent = t().shotFailed;
+  } finally {
+    $("shot").disabled = false;
+    $("check").disabled = !index;
+    $("shot").value = "";
+  }
+}
+
+$("shot").addEventListener("change", (e) => readShot(e.target.files[0]));
+$("message").addEventListener("paste", (e) => {
+  const file = [...e.clipboardData.files].find((f) => f.type.startsWith("image/"));
+  if (file) {
+    e.preventDefault();
+    readShot(file);
+  }
+});
+$("form").addEventListener("dragover", (e) => e.preventDefault());
+$("form").addEventListener("drop", (e) => {
+  e.preventDefault();
+  readShot(e.dataTransfer.files[0]);
+});
 $("grove").addEventListener("click", tryExample);
 $("grove").addEventListener("keydown", (e) => {
   if (e.key === "Enter" || e.key === " ") {

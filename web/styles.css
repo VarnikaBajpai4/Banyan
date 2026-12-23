@@ -102,6 +102,17 @@ textarea:focus-visible { outline: 3px solid var(--coral); outline-offset: 0; }
 .go:hover { background: #3a3a4f; }
 .go:active { transform: scale(0.985); }
 .go:disabled { opacity: 0.55; cursor: progress; }
+.shot-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin-top: 10px; }
+.shot {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 4px 16px 4px 12px;
+  font-size: 0.95rem; font-weight: 700; cursor: pointer; background: var(--paper); border: var(--edge); border-radius: 999px;
+  transition: background-color 0.2s var(--ease);
+}
+.shot svg { width: 22px; height: 22px; }
+.shot:hover { background: var(--sun); }
+.shot:has(+ #shot:focus-visible) { outline: 3px solid var(--coral); outline-offset: 2px; }
+.shot:has(+ #shot:disabled) { opacity: 0.55; cursor: progress; }
+.shot-status { flex: 1 1 200px; margin: 0; color: var(--soft); font-size: 0.9rem; }
 .try-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin-top: var(--s5); }
 .try { color: var(--soft); font-size: 0.95rem; }
 .examples { display: flex; flex-wrap: wrap; gap: var(--s2); }
