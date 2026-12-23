@@ -4,12 +4,12 @@
     "en": {
       "name": "Account blocking or KYC",
       "spot": "Says your bank account, SIM, wallet or electricity will be blocked or cut today unless you update KYC, PAN or a bill through a link or a call.",
-      "do": "Do not click the link or call the number in the message. Banks, phone companies and power companies do not block you over SMS. Check in the official app, or call the number on your card or bill. Never share an OTP or PIN."
+      "do": "Do not click the link or call the number in the message. A real bank, phone company or power company never asks you to update KYC, PAN or a bill through a link or a personal phone number. Check in the official app, or call the number on your card or bill. Never share an OTP or PIN."
     },
     "hi": {
       "name": "खाता बंद या KYC",
       "spot": "कहता है कि आज ही आपका बैंक खाता, सिम, वॉलेट या बिजली बंद हो जाएगी, अगर आपने किसी लिंक या कॉल से KYC, PAN या बिल अपडेट नहीं किया।",
-      "do": "मैसेज का लिंक न खोलें और उसका नंबर न मिलाएँ। बैंक, फ़ोन कंपनी और बिजली कंपनी SMS से खाता बंद नहीं करतीं। आधिकारिक ऐप में देखें, या अपने कार्ड या बिल पर लिखे नंबर पर कॉल करें। OTP या PIN कभी न बताएँ।"
+      "do": "मैसेज का लिंक न खोलें और उसका नंबर न मिलाएँ। असली बैंक, फ़ोन कंपनी या बिजली कंपनी कभी किसी लिंक या निजी फ़ोन नंबर से KYC, PAN या बिल अपडेट करने को नहीं कहती। आधिकारिक ऐप में देखें, या अपने कार्ड या बिल पर लिखे नंबर पर कॉल करें। OTP या PIN कभी न बताएँ।"
     }
   },
   "job_task": {
@@ -56,12 +56,12 @@
     "en": {
       "name": "Fake money credited",
       "spot": "Says money, a bonus or reward points have reached your account and asks you to click, log in or complete KYC to get them.",
-      "do": "Check your balance in your bank's own app, not through the message. Do not log in through the link, and never share an OTP to receive money."
+      "do": "Check your balance in your bank's own app, not through the message. Do not log in through the link. To receive money you never need to enter your UPI PIN or share an OTP."
     },
     "hi": {
       "name": "नकली पैसे आए",
       "spot": "कहता है कि आपके खाते में पैसे, बोनस या रिवॉर्ड पॉइंट आए हैं, और उन्हें पाने के लिए लिंक खोलने, लॉग इन करने या KYC करने को कहता है।",
-      "do": "बैलेंस अपने बैंक के ऐप में देखें, मैसेज से नहीं। लिंक से लॉग इन न करें। पैसे पाने के लिए OTP कभी नहीं देना पड़ता।"
+      "do": "बैलेंस अपने बैंक के ऐप में देखें, मैसेज से नहीं। लिंक से लॉग इन न करें। पैसे पाने के लिए UPI PIN डालने या OTP बताने की ज़रूरत कभी नहीं होती।"
     }
   },
   "investment": {
@@ -69,12 +69,12 @@
     "en": {
       "name": "Investment groups",
       "spot": "Invites you to a stock, trading or crypto group that promises big, sure profits. It shows screenshots of other people's gains and asks you to invest through their app.",
-      "do": "Do not invest through a group or app that someone sent you. Sure, fast profits do not exist. Use only a broker registered with SEBI."
+      "do": "Do not invest through a group or app that someone sent you. Sure, fast profits do not exist. Before you invest, check that the broker is registered with SEBI."
     },
     "hi": {
       "name": "निवेश ग्रुप",
       "spot": "बड़े और पक्के मुनाफ़े का वादा करने वाले शेयर, ट्रेडिंग या क्रिप्टो ग्रुप में बुलाता है। दूसरों की कमाई के स्क्रीनशॉट दिखाता है और उनके ऐप से पैसे लगाने को कहता है।",
-      "do": "किसी के भेजे ग्रुप या ऐप से पैसे न लगाएँ। पक्का और जल्दी मुनाफ़ा नहीं होता। सिर्फ़ SEBI में रजिस्टर्ड ब्रोकर का इस्तेमाल करें।"
+      "do": "किसी के भेजे ग्रुप या ऐप से पैसे न लगाएँ। पक्का और जल्दी मुनाफ़ा नहीं होता। पैसे लगाने से पहले देखें कि ब्रोकर SEBI में रजिस्टर्ड है।"
     }
   },
   "romance": {
@@ -111,7 +111,7 @@
       "do": "Call the person on the number you already know before you send anything."
     },
     "hi": {
-      "name": "किसी और बनकर",
+      "name": "जान-पहचान वाला बनकर",
       "spot": "कोई दोस्त या रिश्तेदार बनकर, अक्सर नए नंबर या हैक किए अकाउंट से, तुरंत पैसे भेजने को कहता है।",
       "do": "कुछ भी भेजने से पहले उस व्यक्ति को उसके पुराने, जाने-पहचाने नंबर पर कॉल करें।"
     }
