@@ -1,7 +1,7 @@
 from datetime import date
 
 from banyan.data import Message
-from banyan.similarity import jaccard, shingles
+from banyan.similarity import cosine, jaccard, letter_groups, shingles, tfidf
 from banyan.versions import group_versions
 
 
@@ -36,3 +36,14 @@ def test_version_ids_are_stable():
     again = group_versions([msg("z", "Pay ₹99 today: bit.ly/q", "2026-02-02")])
     assert first[0].id == again[0].id
     assert first[0].id.startswith("v") and len(first[0].id) == 9
+
+
+def test_letter_groups_catch_a_reworded_scam():
+    a = "Hello, I am Priya from the recruitment team. We offer a part-time job rating hotels on Google Maps."
+    b = "Hi dear, this is Neha, recruiter. Part time online job: give 5 star ratings to hotels on google maps daily."
+    c = "Dear consumer, your electricity power will be disconnected tonight. Call the electricity officer now."
+    d = "Your parcel is held at the warehouse due to incomplete address. Update your address to get delivery."
+    va, vb, vc, vd = tfidf([letter_groups(t.lower()) for t in (a, b, c, d)])
+    assert jaccard(shingles(a.lower()), shingles(b.lower())) < 0.35
+    assert cosine(va, vb) > 0.16
+    assert cosine(va, vc) < cosine(va, vb) and cosine(vc, vd) < 0.16

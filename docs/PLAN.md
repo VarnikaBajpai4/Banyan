@@ -15,6 +15,10 @@ flowchart LR
     clean --> versions[Versions]
     versions --> families[Families]
     families --> trees[Trees + typed changes]
+    families --> cats[Categories: family to category map, hand-written advice]
+    cats --> clf[Category classifier]
+    cats --> index
+    clf --> index
     trees --> labels[Local LLM: plain-word labels, cached]
     labels --> index[Static index files]
     families --> eval[Time-travel test]
@@ -23,7 +27,7 @@ flowchart LR
     paste([Paste or screenshot]) --> ocr[OCR]
     ocr --> match[Match against index]
     paste --> match
-    match --> result[Verdict, tree, tricks, next step, what to do]
+    match --> result[Category and its advice, then verdict, tree, tricks, next step]
   end
   index --> match
   result -. opt-in cleaned template .-> worker[Free serverless endpoint + DB]
@@ -35,13 +39,37 @@ flowchart LR
 | Part | What it does | Status |
 |---|---|---|
 | Data | Collect, clean, template and date scam messages | building: 49 invented example messages in `data/example/`; 331 real Indian messages from the Reddit dataset in `data/reddit/`, 133 with first-pass family labels; label check and Hindi data todo |
-| Engine | Versions, families, trees, typed changes, stages, tricks, verdict | building: v0 done except stages and the calibrated classifier |
+| Engine | Versions, families, trees, typed changes, stages, tricks, verdict | building: v1 families (words or TF-IDF letter groups) done; stages, calibrated matching and multilingual families todo |
+| Categories | 10 general scam types above the families, each with "how to spot it" and "what to do" in English and Hindi; every family label maps to one; a classifier picks a category for any message | todo: the list of 10 is agreed (below); the map in code, the text, the classifier and the result-page change are todo. The result-page layout changes only after the owner approves it |
 | Labels | Plain-word change labels and trick text (EN, HI) | building: rule-based labels in v0; local LLM polish later |
 | Time-travel test | Proves new-variant recall against blocklist and plain classifier | building: runs against the blocklist; plain classifier baseline todo |
 | Website | Paste or screenshot, result page, cute tree, "How we know", Hindi | building: v1 done (paste, verdict, tree, how we know, tricks, what to do, English and Hindi); screenshot reading and the Android share menu todo |
 | Growth | Opt-in "add to the tree", share cards, family pages, scam weather, PWA share target | todo |
 
 Status is todo, building or done. Update the table and the diagram when a part changes.
+
+### Three levels
+
+1. **Category** (top, about 8 to 10, written once by hand): the general type of scam and plain advice that holds for every scam of that type, such as "never share an OTP".
+2. **Family** (middle): one scam script. Each family label maps to exactly one category.
+3. **Lineage** (bottom): the real dated versions and their tree, built by the engine. This stays the ML part.
+
+The result page leads with the category and its advice, then shows the family tree as proof. A category classifier can still give the right advice when no family matches, which matters while family matching on real data is weak.
+
+The 10 categories, confirmed by the owner, and the family labels under them:
+
+| Category | Family labels |
+|---|---|
+| Account blocking or KYC | bank_kyc, sim_kyc, electricity, metamask_kyc |
+| Fake job tasks | job_task |
+| Parcel or address | parcel_address |
+| Lottery or prize | kbc_lottery, charity_lottery |
+| Fake money credited | fake_credit, null_bonus, reward_points |
+| Investment groups | investment_group |
+| Romance or wrong number | wrong_number, celebrity_romance |
+| Sextortion or threats | sextortion |
+| Impersonation | forgot_wallet (someone poses as a friend or relative and asks for money) |
+| Fake deals | cheap_gift_card (goods or gift cards offered far below their price) |
 
 ## Notes for the JavaScript port (website plan)
 
@@ -99,3 +127,10 @@ Status is todo, building or done. Update the table and the diagram when a part c
 | 2026-12-23 | Family labels live in `data/reddit/labels.csv` (id, family, date, text start), separate from the generated messages file | The import regenerates the messages file; labels written by hand must not be overwritten, and a CSV is easy to check in a spreadsheet |
 | 2026-12-23 | A family label means one scam script (for example job task, SIM KYC, bank KYC), not a broad type; one-offs, noise and non-scams get no label | The engine builds lineages of one script. Unlabelled messages are left out of family scoring, so noise cannot count for or against the engine |
 | 2026-12-23 | Add a family test: over all labelled message pairs, count same-label pairs the engine joins and joined pairs that share a label | The time-travel test only scores new versions the tree flags, which is a handful on real data; pair counts measure the families directly and show the trade-off engine v1 must improve |
+| 2026-12-23 | Engine v1 families: a pair of versions is close if content-word Jaccard ≥ 0.18 or TF-IDF cosine over letter groups ≥ 0.16; families are chains of close pairs (replaces the word-only rule) | On the real labels, v1 joins 893 of 2,176 same-label pairs against 240 for v0, with 51 wrong joins against 21, nearly all between the KYC families. TF-IDF alone split the 20-version example set into 7 families, because weights from 20 messages are unstable; the word rule keeps that set right, so a pair needs only one of the two |
+| 2026-12-23 | Letter groups are 4-character pieces of the content words joined in message order; numbers, placeholders and stop words are left out | Compared on the labels: 4 beat 3 (everything chained together) and 5 (too strict); pieces taken across words beat pieces inside each word (896 joined with 375 wrong); plain TF-IDF on whole words joined fewer pairs |
+| 2026-12-23 | Chains (single link) stay, without average link or a mutual-nearest-neighbour rule | Average link and mutual neighbours cut wrong joins but also cut most right ones (under 360 joined). Chains have a cliff: at 0.14 the real data collapses into giant families, so 0.16 is close to the edge and must be rechecked as data grows |
+| 2026-12-23 | Matching is unchanged in v1 (character 3-gram Jaccard, bar 0.35), so the website code does not change | TF-IDF matching did not beat it on the time-travel test. A lower bar (0.25) finds far more right families, but without normal messages there is no way to count the false alarms it would cause |
+
+| 2026-12-23 | Add a category level above families: 10 hand-written scam types with English and Hindi advice, each family mapped to one, and a classifier that picks a category for any message; the result page leads with the category and its advice, then the tree as proof | The owner expected a "parent" to mean a general scam type with plain advice, which the lineage tree does not give. A category classifier can give the right advice even when no family matches. The lineage tree stays the ML centre. Layout changes wait for the owner's approval |
+| 2026-12-23 | Add Impersonation (forgot_wallet) and Fake deals (cheap_gift_card) as categories 9 and 10 | The owner chose new categories over folding them in: a "friend" asking for money and a too-cheap offer each need their own advice |

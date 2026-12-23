@@ -12,7 +12,7 @@ A banyan tree drops new roots from its branches and grows new trunks. Scams spre
 
 1. Each message is cleaned: phone numbers, UPI IDs, emails and the unique part of links are removed, and amounts become `[amount]`.
 2. Near-identical messages form a **version**.
-3. Versions that share their key words form a **family**.
+3. Versions form a **family** when they are linked by a chain of close pairs. A pair is close if it shares enough whole words (near copies) or enough rare letter groups, weighted by TF-IDF (reworded copies).
 4. Inside a family, each version's **parent** is the earlier version it is most similar to. That gives the tree.
 5. Each branch is labelled with what changed: a new brand, a new language, a new channel, a fee, a deadline, a new step such as "join a Telegram group", or a fake document.
 6. A new message is checked against every version and placed on the closest branch.

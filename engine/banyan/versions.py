@@ -4,7 +4,7 @@ from datetime import date
 
 from .clean import redact, template
 from .data import Message
-from .similarity import link_groups, shingles
+from .similarity import jaccard, link_groups, shingles
 
 
 @dataclass(frozen=True)
@@ -28,7 +28,7 @@ def group_versions(messages: list[Message], threshold: float = 0.9) -> list[Vers
     """One version = messages that are near-identical once personal details and amounts are hidden."""
     templates = [template(m.text) for m in messages]
     versions = []
-    for group in link_groups([shingles(t) for t in templates], threshold):
+    for group in link_groups([shingles(t) for t in templates], lambda a, b: jaccard(a, b) >= threshold):
         members = sorted(group, key=lambda i: (messages[i].first_seen, messages[i].id))
         first = messages[members[0]]
         versions.append(

@@ -2,23 +2,28 @@
 
 Where things stand, for the next session on any account or device. Rewrite the parts that change; do not append a diary. History lives in git.
 
-Last updated: 2026-12-22.
+Last updated: 2026-12-23.
 
 ## Now
 
 - Website v1 is live at https://varnikabajpai4.github.io/Banyan/. It still runs on the invented example data (`data/example/`). Each push to `main` tests, builds and redeploys it.
-- Real data is in: `banyan import-reddit` turns the Reddit scam dataset (CC BY 4.0, 211,539 reports, 2020 to 2025) into 331 distinct Indian messages in `data/reddit/messages.jsonl`. The raw files sit in `data/raw/` (not in git; download steps in `README.md`). 38 engine tests and 15 parity tests pass.
+- Real data is in: `banyan import-reddit` turns the Reddit scam dataset (CC BY 4.0, 211,539 reports, 2020 to 2025) into 331 distinct Indian messages in `data/reddit/messages.jsonl`. The raw files sit in `data/raw/` (not in git; download steps in `README.md`). 41 engine tests and 15 parity tests pass.
 - Family labels: `data/reddit/labels.csv` gives 133 of the 331 real messages a family, in 17 families (job task 62, parcel address 21, bank KYC 7, KBC lottery 5, MetaMask KYC 5, and smaller ones). The rest are one-offs, noise or not scams. **This is a first pass that the owner has not checked yet.**
-- Real result with labels (cutoff 2025-01-01): of 111 messages after the cutoff the tree flags 3, a blocklist 0; of 28 labelled new versions the tree puts 1 in the right family.
-- Family test (all 133 labelled messages): of 2,176 pairs with the same label the engine joins 240; of 261 pairs it joins, 240 share a label. So the engine is precise but splits real families apart: the version and family rules compare exact words and letter groups, and real scammers reword each message. The thresholds were tuned on clean invented data.
+- Engine v1 families: two versions are close if they share enough content words (Jaccard ≥ 0.18, the v0 rule) or their TF-IDF letter groups are similar (cosine ≥ 0.16, new). Families are chains of close pairs.
+- Family test (all 133 labelled messages): of 2,176 pairs with the same label, v1 joins 893 (v0 joined 240); 51 joined pairs have different labels (v0: 21). 331 messages now make 192 families (v0: 270). The example data still makes its 4 correct families.
+- The 51 wrong joins: bank KYC with SIM KYC (28, arguably one KYC lineage), reward points with the KYC messages, and one job message pulled in through a recruitment e-KYC message. That last one is the cost of chaining.
+- Time-travel test on real data (cutoff 2025-01-01): unchanged, because matching is unchanged. Of 111 messages after the cutoff the tree flags 3, a blocklist 0; of 28 labelled new versions it puts 1 in the right family. Lowering the match bar from 0.35 to 0.25 would put 13 of 29 in the right family with none wrong, but the bar cannot be lowered safely until there are normal messages to count false alarms on.
+- The thresholds were picked on the same labels they are scored on, and the labels are unchecked, so treat these numbers as a first measure, not a final result.
 
 ## Next
 
-1. The owner checks the labels in `data/reddit/labels.csv`: is each family one scam script, and should any unlabelled message join a family?
-2. Engine v1: a similarity that survives rewording (TF-IDF or small offline embeddings) for families and matching. Goal: raise the 240 joined same-label pairs while keeping wrong joins near 21; then the plain-classifier baseline for the time-travel test, and multilingual families.
-3. More Indian data: messages from family and friends, with dates, especially Hindi and Hinglish (the Reddit data is English only).
-4. Switch the website to real data once families hold together, with a name for each family.
-5. Website v2: read screenshots (OCR in the browser), the Android share menu (PWA), share cards, family pages and scam weather.
+1. The owner checks the labels in `data/reddit/labels.csv`, then the family test is rerun.
+2. Category level (agreed with the owner, see "Three levels" in `docs/PLAN.md`): the owner confirmed 10 categories; write the English and Hindi advice, add the family-to-category map and a category classifier (with its own test). Ask the owner before changing the result page layout.
+3. Add normal messages (bank alerts, OTPs, delivery updates, personal chats) from a public dataset with a clear licence, so false alarms can be counted. Then tune the match bar and add the plain-classifier baseline to the time-travel test.
+4. Multilingual families: Hindi and Hinglish versions still do not join their English family (the Devanagari KYC example stays apart).
+5. More Indian data: messages from family and friends, with dates, especially Hindi and Hinglish (the Reddit data is English only).
+6. Switch the website to real data once families hold together, with a name for each family.
+7. Website v2: read screenshots (OCR in the browser), the Android share menu (PWA), share cards, family pages and scam weather.
 
 ## Known small issues (from review, deferred)
 
