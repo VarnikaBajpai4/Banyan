@@ -48,3 +48,8 @@ export function cosine(vector, centroid) {
   for (const [g, w] of vector) sum += w * (centroid[g] ?? 0);
   return sum;
 }
+
+// Port of verdict.features: content words, each once, sorted so the sum runs in the same order.
+export function contentWords(tpl) {
+  return [...new Set((tpl.match(WORD) ?? []).filter((w) => !STOP.has(w) && !w.startsWith("[")))].sort();
+}

@@ -258,6 +258,7 @@ footer { padding: var(--s6) var(--s4) var(--s7); color: var(--soft); font-size: 
   .scene { padding-top: var(--s7); }
   .scene-grid { grid-template-columns: minmax(280px, 330px) minmax(0, 1fr) minmax(270px, 320px); gap: var(--s4); align-items: start; }
   .detail { align-self: center; margin-bottom: 120px; }
-  .how { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s6); }
+  /* One row, however many steps the result has (3 to 5). */
+  .how { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--s6); }
   footer { text-align: left; }
 }

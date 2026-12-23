@@ -119,15 +119,11 @@ function drawSelection() {
   $("detail").innerHTML = versionDetail(current.selected);
 }
 
-// The classifier always picks some category, so a low score shows none. 0.1 is a placeholder
-// until normal messages exist to set the bar.
-const SHOW_CATEGORY_AT = 0.1;
-
-// The verdict card leads with the scam category and its advice when the classifier is sure enough.
+// The verdict card leads with the scam category and its advice when checking found one.
 // Without one, the verdict itself is the heading.
 function categoryHtml(kind, verdict, result, lead = "") {
   const steps = t().firstSteps.map((step) => `<li>${ICON.cross}${step}</li>`).join("");
-  const c = result.category?.score >= SHOW_CATEGORY_AT ? index.categories[result.category.id] : null;
+  const c = result.category ? index.categories[result.category.id] : null;
   const head = c ? `<p class="kicker">${verdict}</p>` : `<h2>${verdict}</h2>`;
   const body = c
     ? `${lead}<h2>${escape(c[lang].name)}</h2>
@@ -157,10 +153,14 @@ function resultHtml() {
   const doBlock = `<section class="block"><h2>${t().afterTitle}</h2><ol class="do">${t().after.map((d) => `<li>${d}</li>`).join("")}</ol></section>`;
   const how12 = `
     <li><h3>${t().how1}</h3><p class="quiet">${t().how1Hint}</p><p class="tpl">${showPlaceholders(result.template)}</p></li>
-    <li><h3>${t().how2}</h3><p class="quiet">${t().how2Hint}</p><ul class="bars">${relativesList(result)}</ul></li>`;
+    <li><h3>${t().how2}</h3><p class="quiet">${t().how2Hint}</p><ul class="bars">${relativesList(result)}</ul></li>
+    ${result.words === null ? "" : `<li><h3>${t().wordsTitle}</h3><p>${result.words > index.verdict_model.likely_above ? t().wordsScam : t().wordsNormal}</p></li>`}`;
 
   if (result.status === "no_family") {
-    return `<section class="scene">${HILL}<div class="wrap scene-solo">${categoryHtml("unsure", t().verdict["not sure"], result, `<p class="looks">${result.category?.score >= SHOW_CATEGORY_AT ? t().looksLike : t().noFamily}</p>`)}</div></section>
+    // No family matched. The words alone can still say scam; the category, if any, gives the advice.
+    const scam = result.confidence_label !== "not sure";
+    const lead = result.category ? t().looksLike : scam ? t().noFamilyScam : t().noFamily;
+    return `<section class="scene">${HILL}<div class="wrap scene-solo">${categoryHtml(scam ? "alert" : "unsure", t().verdict[result.confidence_label], result, `<p class="looks">${lead}</p>`)}</div></section>
       ${storyHtml(`<section class="block how-block"><h2>${t().howTitle}</h2><ol class="how">${how12}</ol></section>${doBlock}`)}`;
   }
 

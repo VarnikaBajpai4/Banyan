@@ -45,6 +45,7 @@ for (const text of CASES) {
     assert.equal(js.best, py.best);
     assert.equal(js.confidence_label, py.confidence_label);
     assert.deepEqual(js.category, py.category);
+    assert.equal(js.words, py.words);
     assert.deepEqual(js.relatives.map((r) => r.version), py.relatives.map((r) => r.version));
   });
 }

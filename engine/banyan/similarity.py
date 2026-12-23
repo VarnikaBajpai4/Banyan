@@ -51,8 +51,17 @@ def weigh(doc: list[str], idf: dict[str, float], unseen: float) -> dict[str, flo
     return unit({g: (1 + math.log(c)) * idf.get(g, unseen) for g, c in Counter(doc).items()})
 
 
+def plain_sum(values) -> float:
+    """Left-to-right addition. Python 3.12's sum() compensates rounding on floats and JavaScript does
+    not, so scores that the website must reproduce bit for bit are added this way."""
+    total = 0.0
+    for v in values:
+        total += v
+    return total
+
+
 def unit(weights: dict[str, float]) -> dict[str, float]:
-    norm = math.sqrt(sum(w * w for w in weights.values())) or 1.0
+    norm = math.sqrt(plain_sum(w * w for w in weights.values())) or 1.0
     return {g: w / norm for g, w in weights.items()}
 
 
@@ -62,9 +71,8 @@ def tfidf(docs: list[list[str]]) -> list[dict[str, float]]:
 
 
 def cosine(a: dict[str, float], b: dict[str, float]) -> float:
-    if len(a) > len(b):
-        a, b = b, a
-    return sum(w * b.get(g, 0.0) for g, w in a.items())
+    """Loops over a in its own order, as the JavaScript port does, so both add in the same order."""
+    return plain_sum(w * b.get(g, 0.0) for g, w in a.items())
 
 
 def jaccard(a: frozenset, b: frozenset) -> float:

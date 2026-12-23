@@ -19,9 +19,9 @@ def status(last_seen: date, data_end: date) -> str:
     return "stopped" if days >= STOPPED_DAYS else "quiet"
 
 
-def build_index(messages: list[Message], categories: dict | None = None) -> dict:
+def build_index(messages: list[Message], categories: dict | None = None, verdict: dict | None = None) -> dict:
     """Everything the website needs: families, every version with its parent, changes and tricks,
-    and, when categories are given, each category's advice and the category of every labelled version."""
+    and, when given, each category's advice, the category of every labelled version and the verdict model."""
     if not messages:
         raise ValueError("no messages to build an index from")
     data_end = max(m.first_seen for m in messages)
@@ -68,6 +68,8 @@ def build_index(messages: list[Message], categories: dict | None = None) -> dict
         "families": families,
         "versions": versions,
     }
+    if verdict:
+        index["verdict_model"] = verdict
     if categories:
         index["categories"] = {cid: _category_summary(cid, c, versions) for cid, c in categories.items()}
         if any(m.family_hint in of for m in messages):

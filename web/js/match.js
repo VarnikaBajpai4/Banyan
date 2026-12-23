@@ -1,24 +1,28 @@
 // Port of engine/banyan/match.py. Keep the two in step: web/tests/parity.test.mjs compares them.
 import { PLACEHOLDER, SPACE, template } from "./clean.js";
 import { classify } from "./categories.js";
-import { jaccard, shingles } from "./similarity.js";
+import { contentWords, jaccard, shingles } from "./similarity.js";
 
 export const MAX_CHARS = 2000;
 const MIN_WORDS = 4;
-const MATCH_AT = 0.35;
+const MATCH_AT = 0.25;
 const VERY_LIKELY_AT = 0.6;
+const CATEGORY_AT = 0.2;
 const MAX_SHOWN = 0.99;
 const PLACEHOLDER_RE = new RegExp(PLACEHOLDER, "g");
 const LINE_BREAK = new RegExp("\\r\\n|[\\n\\r\\v\\f\\x1c-\\x1e\\x85\\u2028\\u2029]", "u");
 
-const result = (status, tpl, best = null, relatives = [], label = null, category = null) => ({
-  status, template: tpl, best, relatives, confidence_label: label, category,
+const result = (status, tpl, best = null, relatives = [], label = null, category = null, words = null) => ({
+  status, template: tpl, best, relatives, confidence_label: label, category, words,
 });
+
+// Port of verdict.score: above 0, the words fit scams better than normal messages.
+const wordScore = (tpl, model) => contentWords(tpl).reduce((sum, w) => sum + (model.weights[w] ?? model.unseen), 0);
 
 function categoryOf(tpl, index) {
   if (!index.category_model) return null;
   const [score, id] = classify(tpl, index.category_model);
-  return { id, score: Math.min(Math.round(score * 100) / 100, MAX_SHOWN) };
+  return score >= CATEGORY_AT ? { id, score: Math.min(Math.round(score * 100) / 100, MAX_SHOWN) } : null;
 }
 
 const SPACES = new RegExp(`[${SPACE}]+`, "u");
@@ -60,8 +64,17 @@ export function check(text, index) {
     similarity: Math.min(Math.round(sim * 100) / 100, MAX_SHOWN),
   }));
   const category = categoryOf(tpl, index);
-  if (!scored.length || scored[0][0] < MATCH_AT) return result("no_family", tpl, null, relatives, "not sure", category);
-  const [bestSim, best] = scored[0];
-  const label = bestSim >= VERY_LIKELY_AT ? "very likely a scam" : "likely a scam";
-  return result("match", tpl, best, relatives, label, category);
+  // The verdict model judges the words; the tree places the message. Either one can call it a scam.
+  const model = index.verdict_model;
+  const raw = model ? wordScore(tpl, model) : null;
+  const wordsLikely = model != null && raw > model.likely_above;
+  const wordsVery = model != null && raw > model.very_likely_above;
+  const words = model ? Math.round(raw * 100) / 100 : null;
+  const [bestSim, best] = scored[0] ?? [0, null];
+  if (bestSim >= MATCH_AT) {
+    const label = bestSim >= VERY_LIKELY_AT || wordsVery ? "very likely a scam" : "likely a scam";
+    return result("match", tpl, best, relatives, label, category, words);
+  }
+  const label = wordsVery ? "very likely a scam" : wordsLikely ? "likely a scam" : "not sure";
+  return result("no_family", tpl, null, relatives, label, category, words);
 }

@@ -1,6 +1,7 @@
 from datetime import date
 from itertools import combinations
 
+from . import verdict
 from .categories import category_of, classify, train
 from .clean import template
 from .data import Message
@@ -87,3 +88,41 @@ def category_test(messages: list[Message], cutoff: date, categories: dict) -> di
         right_category += category_ok
         rescued += category_ok and not family_ok
     return {"tested": len(after), "right_category": right_category, "right_family": right_family, "rescued": rescued}
+
+
+def baseline_test(messages: list[Message], cutoff: date, normal: list[str]) -> dict:
+    """The family tree against the plain scam filter (the verdict model), on the same test: scams
+    after the cutoff and a held-out quarter of the normal messages. Both learn only from messages
+    before the cutoff; the filter's bars come from another quarter it was not trained on."""
+    before = [m for m in messages if m.first_seen < cutoff]
+    after = [m.text for m in messages if m.first_seen >= cutoff]
+    probe = verdict.train([m.text for m in before], [t for t in normal if verdict.bucket(t) < 2])
+    model = verdict.with_bars(probe, [verdict.score(template(t), probe) for t in normal if verdict.bucket(t) == 2])
+    normal_test = [t for t in normal if verdict.bucket(t) == 3]
+    index = build_index(before)
+
+    def tree_flags(text: str) -> bool:
+        return check(text, index)["status"] == "match"
+
+    def filter_flags(text: str) -> bool:
+        return verdict.score(template(text), model) > model["likely_above"]
+
+    return {
+        "scams": len(after),
+        "normal": len(normal_test),
+        "tree_scams": sum(map(tree_flags, after)),
+        "tree_normal": sum(map(tree_flags, normal_test)),
+        "baseline_scams": sum(map(filter_flags, after)),
+        "baseline_normal": sum(map(filter_flags, normal_test)),
+        "both_scams": sum(tree_flags(t) or filter_flags(t) for t in after),
+    }
+
+
+def false_alarms(normal: list[str], index: dict) -> dict:
+    """How many normal messages the checker calls likely a scam, and how many it gives a scam type."""
+    results = [check(t, index) for t in normal]
+    return {
+        "normal": len(normal),
+        "flagged": sum(r["confidence_label"] not in (None, "not sure") for r in results),
+        "given_category": sum(r.get("category") is not None for r in results),
+    }
