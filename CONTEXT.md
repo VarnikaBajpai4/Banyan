@@ -6,7 +6,7 @@ Last updated: 2026-12-23.
 
 ## Now
 
-- The website is live at https://varnikabajpai4.github.io/Banyan/ and runs on the real data (`data/reddit/`). A screenshot can be added (picked, pasted or dropped) and is read on the phone with Tesseract.js, English and Hindi; the first one downloads about 6 MB. Each push to `main` tests, builds and redeploys it. The home page plants the 4 biggest named families (each a preview of its 7 most reported versions); the example buttons use real messages (bank KYC, job, parcel). A result shows your line and the family's 10 most reported versions, with a button to show all. The index is 618 KB (168 KB as sent).
+- The website is live at https://varnikabajpai4.github.io/Banyan/ and runs on the real data (`data/reddit/`). A screenshot can be added (picked, pasted or dropped) and is read on the phone with Tesseract.js, English and Hindi; the first one downloads about 6 MB. Added to an Android home screen, Banyan appears in the share menu: a shared text or screenshot opens Banyan and is checked (`web/manifest.webmanifest`, `web/sw.js`). Each push to `main` tests, builds and redeploys it. The home page plants the 4 biggest named families (each a preview of its 7 most reported versions); the example buttons use real messages (bank KYC, job, parcel). A result shows your line and the family's 10 most reported versions, with a button to show all. The index is 618 KB (168 KB as sent).
 - Real data is in: `banyan import-reddit` turns the Reddit scam dataset (CC BY 4.0, 211,539 reports, 2020 to 2025) into 331 distinct Indian messages in `data/reddit/messages.jsonl`. The raw files sit in `data/raw/` (not in git; download steps in `README.md`). 53 engine tests and 16 website tests pass.
 - Family labels: `data/reddit/labels.csv` gives 133 of the 331 real messages a family, in 17 families (job task 62, parcel address 21, bank KYC 7, KBC lottery 5, MetaMask KYC 5, and smaller ones). The rest are one-offs, noise or not scams. **This is a first pass that the owner has not checked yet.**
 - Engine v1 families: two versions are close if they share enough content words (Jaccard ≥ 0.18, the v0 rule) or their TF-IDF letter groups are similar (cosine ≥ 0.16, new). Families are chains of close pairs.
@@ -25,7 +25,7 @@ Last updated: 2026-12-23.
 3. Add real bank alerts and OTP messages to the normal set, retrain the filter (`banyan train-verdict`) and recheck false alarms.
 4. Multilingual families: Hindi and Hinglish versions still do not join their English family (the Devanagari KYC example stays apart).
 5. More Indian data: messages from family and friends, with dates, especially Hindi and Hinglish (the Reddit data is English only).
-6. Website v2: the Android share menu (PWA share target), share cards, family pages and scam weather.
+6. Website v2: share cards, family pages and scam weather. Try the share menu on a real Android phone (add to home screen, then share a WhatsApp message to Banyan).
 
 ## Known small issues (from review, deferred)
 

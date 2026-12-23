@@ -330,4 +330,23 @@ fetch("data/index.json")
       $("message").value = shared;
       run(shared);
     }
+    return receiveShare();
   });
+
+// The Android share menu posts to ./share; sw.js keeps the text or picture in this phone's cache
+// and opens the page with ?shared=1. The page reads it, deletes it, and checks it.
+async function receiveShare() {
+  if (!new URLSearchParams(location.search).has("shared") || !("caches" in window)) return;
+  history.replaceState(null, "", location.pathname);
+  const cache = await caches.open("banyan-shared");
+  const [image, text] = await Promise.all([cache.match("image"), cache.match("text")]);
+  await caches.delete("banyan-shared");
+  if (image) return readShot(new File([await image.blob()], "shared", { type: image.headers.get("content-type") }));
+  const shared = (await text?.text())?.trim();
+  if (shared) {
+    $("message").value = shared;
+    if (index) run(shared);
+  }
+}
+
+navigator.serviceWorker?.register("sw.js").catch((err) => console.error("Share menu setup failed:", err));

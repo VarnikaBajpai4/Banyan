@@ -1,0 +1,25 @@
+{
+  "name": "Banyan: scam family trees",
+  "short_name": "Banyan",
+  "description": "Check a strange SMS, WhatsApp or Telegram message on your phone and see the scam's family tree.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7fbff",
+  "theme_color": "#dcefff",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "share_target": {
+    "action": "./share",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url",
+      "files": [{ "name": "shot", "accept": ["image/*"] }]
+    }
+  }
+}

@@ -10,7 +10,7 @@ A banyan tree drops new roots from its branches and grows new trunks. Scams spre
 
 ## How it works
 
-1. A message is pasted, or read from a screenshot on the phone with Tesseract.js (English and Hindi). Each message is cleaned: phone numbers, UPI IDs, emails and the unique part of links are removed, and amounts become `[amount]`.
+1. A message is pasted, shared to Banyan from the Android share menu, or read from a screenshot on the phone with Tesseract.js (English and Hindi). Each message is cleaned: phone numbers, UPI IDs, emails and the unique part of links are removed, and amounts become `[amount]`.
 2. Near-identical messages form a **version**.
 3. Versions form a **family** when they are linked by a chain of close pairs. A pair is close if it shares enough whole words (near copies) or enough rare letter groups, weighted by TF-IDF (reworded copies).
 4. Inside a family, each version's **parent** is the earlier version it is most similar to. That gives the tree.
@@ -83,6 +83,7 @@ cd web && node --test
 - `engine/banyan/`: the engine. `clean.py`, `versions.py`, `families.py`, `categories.py` (category classifier), `verdict.py` (scam filter), `tree.py`, `changes.py`, `tricks.py`, `index.py` (what the website loads), `match.py` (checking a message), `evaluate.py` (time-travel test), `__main__.py` (command line).
 - `engine/tests/`: tests.
 - `web/`: the website. `js/clean.js`, `js/similarity.js`, `js/match.js` (the engine's checking, in JavaScript), `js/tree.js` (draws the family tree), `js/app.js` (the page), `js/text.js` (every English and Hindi string). `tests/parity.test.mjs` checks the JavaScript gives the same answers as Python.
+- `web/manifest.webmanifest` and `web/sw.js`: make the site installable and add Banyan to the Android share menu. The service worker only catches shares (a POST to `./share`), keeps them in the phone's cache for the page to read and delete, and lets every other request through.
 - `.github/workflows/pages.yml`: tests, builds and publishes the website on every push to `main`.
 - `data/example/messages.jsonl`: invented example messages, each marked `"example": true`, used by the tests. Not real data, and no result from it is a real result.
 - `data/reddit/messages.jsonl`: real Indian scam reports from Reddit, cleaned and with personal details hidden, made by `engine/banyan/reddit.py`. `data/raw/`: the downloaded source files (not in git).
