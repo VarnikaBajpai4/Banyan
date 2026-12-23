@@ -1,0 +1,132 @@
+{
+  "account_blocking": {
+    "families": ["bank_kyc", "sim_kyc", "electricity", "metamask_kyc", "kyc_pan"],
+    "en": {
+      "name": "Account blocking or KYC",
+      "spot": "Says your bank account, SIM, wallet or electricity will be blocked or cut today unless you update KYC, PAN or a bill through a link or a call.",
+      "do": "Do not click the link or call the number in the message. Banks, phone companies and power companies do not block you over SMS. Check in the official app, or call the number on your card or bill. Never share an OTP or PIN."
+    },
+    "hi": {
+      "name": "खाता बंद या KYC",
+      "spot": "कहता है कि आज ही आपका बैंक खाता, सिम, वॉलेट या बिजली बंद हो जाएगी, अगर आपने किसी लिंक या कॉल से KYC, PAN या बिल अपडेट नहीं किया।",
+      "do": "मैसेज का लिंक न खोलें और उसका नंबर न मिलाएँ। बैंक, फ़ोन कंपनी और बिजली कंपनी SMS से खाता बंद नहीं करतीं। आधिकारिक ऐप में देखें, या अपने कार्ड या बिल पर लिखे नंबर पर कॉल करें। OTP या PIN कभी न बताएँ।"
+    }
+  },
+  "job_task": {
+    "families": ["job_task"],
+    "en": {
+      "name": "Fake job tasks",
+      "spot": "Offers easy part-time money from home for liking videos, rating hotels or writing reviews. The first small payment is real. Then you are asked to pay to unlock bigger tasks.",
+      "do": "Stop replying. A real job never asks you to pay to work. Do not join their Telegram or WhatsApp group, and do not send money to get your earnings back."
+    },
+    "hi": {
+      "name": "नकली नौकरी टास्क",
+      "spot": "वीडियो लाइक करने, होटल को रेटिंग देने या रिव्यू लिखने के लिए घर बैठे आसान पैसे का ऑफ़र। पहली छोटी रकम सच में मिलती है। फिर बड़े टास्क के लिए पैसे माँगे जाते हैं।",
+      "do": "जवाब देना बंद करें। असली नौकरी काम के लिए पैसे नहीं माँगती। उनके Telegram या WhatsApp ग्रुप में न जुड़ें, और अपनी कमाई वापस पाने के लिए पैसे न भेजें।"
+    }
+  },
+  "parcel": {
+    "families": ["parcel_address"],
+    "en": {
+      "name": "Parcel or address",
+      "spot": "Says a parcel is stuck because the address is incomplete, and asks you to update it or pay a small fee through a link.",
+      "do": "Do not open the link. Track a parcel only on the courier's own app or website, using the tracking number from the shop where you ordered."
+    },
+    "hi": {
+      "name": "पार्सल या पता",
+      "spot": "कहता है कि अधूरे पते की वजह से पार्सल रुका है, और लिंक से पता अपडेट करने या छोटी फ़ीस देने को कहता है।",
+      "do": "लिंक न खोलें। पार्सल सिर्फ़ कूरियर के अपने ऐप या वेबसाइट पर ट्रैक करें, उस ट्रैकिंग नंबर से जो दुकान ने दिया है।"
+    }
+  },
+  "lottery": {
+    "families": ["kbc_lottery", "charity_lottery"],
+    "en": {
+      "name": "Lottery or prize",
+      "spot": "Says you won a big prize, such as KBC or a lucky draw, that you never entered. To claim it you must pay a tax or fee, or share your details.",
+      "do": "Ignore it. You cannot win a draw you did not enter, and a real prize never asks you to pay first."
+    },
+    "hi": {
+      "name": "लॉटरी या इनाम",
+      "spot": "कहता है कि आपने KBC या लकी ड्रॉ जैसा बड़ा इनाम जीता है, जिसमें आपने कभी हिस्सा नहीं लिया। इनाम लेने के लिए टैक्स या फ़ीस देनी होगी, या अपनी जानकारी देनी होगी।",
+      "do": "इसे अनदेखा करें। जिस ड्रॉ में आपने हिस्सा नहीं लिया, उसे आप जीत नहीं सकते, और असली इनाम पहले पैसे नहीं माँगता।"
+    }
+  },
+  "fake_money": {
+    "families": ["fake_credit", "null_bonus", "reward_points"],
+    "en": {
+      "name": "Fake money credited",
+      "spot": "Says money, a bonus or reward points have reached your account and asks you to click, log in or complete KYC to get them.",
+      "do": "Check your balance in your bank's own app, not through the message. Do not log in through the link, and never share an OTP to receive money."
+    },
+    "hi": {
+      "name": "नकली पैसे आए",
+      "spot": "कहता है कि आपके खाते में पैसे, बोनस या रिवॉर्ड पॉइंट आए हैं, और उन्हें पाने के लिए लिंक खोलने, लॉग इन करने या KYC करने को कहता है।",
+      "do": "बैलेंस अपने बैंक के ऐप में देखें, मैसेज से नहीं। लिंक से लॉग इन न करें। पैसे पाने के लिए OTP कभी नहीं देना पड़ता।"
+    }
+  },
+  "investment": {
+    "families": ["investment_group"],
+    "en": {
+      "name": "Investment groups",
+      "spot": "Invites you to a stock, trading or crypto group that promises big, sure profits. It shows screenshots of other people's gains and asks you to invest through their app.",
+      "do": "Do not invest through a group or app that someone sent you. Sure, fast profits do not exist. Use only a broker registered with SEBI."
+    },
+    "hi": {
+      "name": "निवेश ग्रुप",
+      "spot": "बड़े और पक्के मुनाफ़े का वादा करने वाले शेयर, ट्रेडिंग या क्रिप्टो ग्रुप में बुलाता है। दूसरों की कमाई के स्क्रीनशॉट दिखाता है और उनके ऐप से पैसे लगाने को कहता है।",
+      "do": "किसी के भेजे ग्रुप या ऐप से पैसे न लगाएँ। पक्का और जल्दी मुनाफ़ा नहीं होता। सिर्फ़ SEBI में रजिस्टर्ड ब्रोकर का इस्तेमाल करें।"
+    }
+  },
+  "romance": {
+    "families": ["wrong_number", "celebrity_romance"],
+    "en": {
+      "name": "Romance or wrong number",
+      "spot": "Starts with a wrong-number message or a friendly stranger, sometimes posing as a celebrity. They build trust over days, then ask for money or push an investment.",
+      "do": "Do not send money or invest for someone you have only met online. Block the number."
+    },
+    "hi": {
+      "name": "प्यार या गलत नंबर",
+      "spot": "गलत नंबर के मैसेज या किसी दोस्ताना अजनबी से शुरू होता है, कभी कोई मशहूर व्यक्ति बनकर। कुछ दिन भरोसा बनाते हैं, फिर पैसे माँगते हैं या निवेश करवाते हैं।",
+      "do": "जिससे सिर्फ़ ऑनलाइन मिले हैं, उसके लिए पैसे न भेजें और निवेश न करें। नंबर ब्लॉक करें।"
+    }
+  },
+  "sextortion": {
+    "families": ["sextortion"],
+    "en": {
+      "name": "Sextortion or threats",
+      "spot": "Threatens to send an edited or private video or photo of you to your family or contacts unless you pay.",
+      "do": "Do not pay. Paying brings more demands. Keep the messages as proof, block the person, and report it at cybercrime.gov.in or call 1930."
+    },
+    "hi": {
+      "name": "सेक्सटॉर्शन या धमकी",
+      "spot": "धमकी देता है कि अगर आपने पैसे नहीं दिए तो आपका एडिट किया हुआ या निजी वीडियो या फ़ोटो आपके परिवार या दोस्तों को भेज देगा।",
+      "do": "पैसे न दें, देने से और माँगें आती हैं। मैसेज सबूत के तौर पर रखें, व्यक्ति को ब्लॉक करें, और cybercrime.gov.in पर शिकायत करें या 1930 पर कॉल करें।"
+    }
+  },
+  "impersonation": {
+    "families": ["forgot_wallet"],
+    "en": {
+      "name": "Impersonation",
+      "spot": "Someone poses as a friend or relative, often from a new number or a hacked account, and asks you to send money urgently.",
+      "do": "Call the person on the number you already know before you send anything."
+    },
+    "hi": {
+      "name": "किसी और बनकर",
+      "spot": "कोई दोस्त या रिश्तेदार बनकर, अक्सर नए नंबर या हैक किए अकाउंट से, तुरंत पैसे भेजने को कहता है।",
+      "do": "कुछ भी भेजने से पहले उस व्यक्ति को उसके पुराने, जाने-पहचाने नंबर पर कॉल करें।"
+    }
+  },
+  "fake_deal": {
+    "families": ["cheap_gift_card"],
+    "en": {
+      "name": "Fake deals",
+      "spot": "Offers goods or gift cards far below their real price, and asks you to pay first.",
+      "do": "Do not pay in advance to a stranger. A price that looks too good is the trick. Buy only from the shop's own app or website."
+    },
+    "hi": {
+      "name": "नकली डील",
+      "spot": "सामान या गिफ़्ट कार्ड असली कीमत से बहुत कम में देने का ऑफ़र, और पहले पैसे माँगता है।",
+      "do": "किसी अजनबी को पहले पैसे न दें। बहुत सस्ती कीमत ही चाल है। सिर्फ़ दुकान के अपने ऐप या वेबसाइट से खरीदें।"
+    }
+  }
+}

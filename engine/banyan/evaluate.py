@@ -1,6 +1,7 @@
 from datetime import date
 from itertools import combinations
 
+from .categories import category_of, classify, train
 from .clean import template
 from .data import Message
 from .families import group_families
@@ -66,3 +67,23 @@ def family_pairs(messages: list[Message]) -> dict:
         "same_label_joined": sum(label and joined for label, joined in pairs),
         "joined": sum(joined for _, joined in pairs),
     }
+
+
+def category_test(messages: list[Message], cutoff: date, categories: dict) -> dict:
+    """Train the category classifier and build the tree from messages before the cutoff, then
+    compare them on the labelled messages after it: right category against right family."""
+    of = category_of(categories)
+    before = [m for m in messages if m.first_seen < cutoff]
+    after = [m for m in messages if m.first_seen >= cutoff and m.family_hint in of]
+    if not after:
+        raise ValueError(f"no labelled message after {cutoff}")
+    model, index = train(before, categories), build_index(before)
+    right_category = right_family = rescued = 0
+    for m in after:
+        r = check(m.text, index)
+        family_ok = r["status"] == "match" and index["versions"][r["best"]]["family_hint"] == m.family_hint
+        category_ok = classify(m.text, model)[0] == of[m.family_hint]
+        right_family += family_ok
+        right_category += category_ok
+        rescued += category_ok and not family_ok
+    return {"tested": len(after), "right_category": right_category, "right_family": right_family, "rescued": rescued}

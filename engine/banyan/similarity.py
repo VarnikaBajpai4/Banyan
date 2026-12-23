@@ -38,15 +38,25 @@ def letter_groups(text: str, n: int = 4) -> list[str]:
     return [joined[i : i + n] for i in range(len(joined) - n + 1)]
 
 
-def tfidf(docs: list[list[str]]) -> list[dict[str, float]]:
-    """Unit-length TF-IDF vectors: a group found in many messages counts little, a rare one counts a lot."""
+def idf_table(docs: list[list[str]]) -> dict[str, float]:
+    """How rare each group is: a group found in many messages gets a small weight, a rare one a big weight."""
     df = Counter(g for doc in docs for g in set(doc))
-    vectors = []
-    for doc in docs:
-        weights = {g: (1 + math.log(c)) * math.log((1 + len(docs)) / (1 + df[g])) for g, c in Counter(doc).items()}
-        norm = math.sqrt(sum(w * w for w in weights.values())) or 1.0
-        vectors.append({g: w / norm for g, w in weights.items()})
-    return vectors
+    return {g: math.log((1 + len(docs)) / (1 + n)) for g, n in df.items()}
+
+
+def weigh(doc: list[str], idf: dict[str, float], unseen: float) -> dict[str, float]:
+    """A unit-length TF-IDF vector. unseen is the weight of a group the idf table has never met."""
+    return unit({g: (1 + math.log(c)) * idf.get(g, unseen) for g, c in Counter(doc).items()})
+
+
+def unit(weights: dict[str, float]) -> dict[str, float]:
+    norm = math.sqrt(sum(w * w for w in weights.values())) or 1.0
+    return {g: w / norm for g, w in weights.items()}
+
+
+def tfidf(docs: list[list[str]]) -> list[dict[str, float]]:
+    idf = idf_table(docs)
+    return [weigh(doc, idf, 0.0) for doc in docs]
 
 
 def cosine(a: dict[str, float], b: dict[str, float]) -> float:

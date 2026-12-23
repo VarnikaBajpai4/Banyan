@@ -1,5 +1,6 @@
 from datetime import date
 
+from .categories import category_of
 from .changes import change_label, language, typed_changes
 from .data import Message
 from .families import group_families
@@ -18,11 +19,13 @@ def status(last_seen: date, data_end: date) -> str:
     return "stopped" if days >= STOPPED_DAYS else "quiet"
 
 
-def build_index(messages: list[Message]) -> dict:
-    """Everything the website needs: families, and every version with its parent, changes and tricks."""
+def build_index(messages: list[Message], categories: dict | None = None) -> dict:
+    """Everything the website needs: families, every version with its parent, changes and tricks,
+    and, when categories are given, each category's advice and the category of every labelled version."""
     if not messages:
         raise ValueError("no messages to build an index from")
     data_end = max(m.first_seen for m in messages)
+    of = category_of(categories) if categories else {}
     families, versions = [], {}
     for family_id, members in group_families(group_versions(messages)).items():
         parents = build_tree(members)
@@ -47,6 +50,9 @@ def build_index(messages: list[Message]) -> dict:
                 ],
                 "tricks": tag_tricks(v.sample),
                 "family_hint": v.family_hint,
+                # Only a hand label decides a version's category. The classifier is for checking new
+                # messages; it always picks some category, so it would also place noise.
+                "category": of.get(v.family_hint, ""),
             }
         families.append({
             "id": family_id,
@@ -55,10 +61,24 @@ def build_index(messages: list[Message]) -> dict:
             "reports": sum(v.reports for v in members),
             "channels": sorted({v.channel for v in members}),
         })
-    return {
+    index = {
         "example": any(m.example for m in messages),
         "data_end": data_end.isoformat(),
         "messages": len(messages),
         "families": families,
         "versions": versions,
+    }
+    if categories:
+        index["categories"] = {cid: _category_summary(cid, c, versions) for cid, c in categories.items()}
+    return index
+
+
+def _category_summary(cid: str, category: dict, versions: dict) -> dict:
+    """The category's advice, plus when it was first seen and how often, over its labelled versions."""
+    members = [v for v in versions.values() if v["category"] == cid]
+    return {
+        "en": category["en"],
+        "hi": category["hi"],
+        "first_seen": min((v["first_seen"] for v in members), default=None),
+        "reports": sum(v["reports"] for v in members),
     }

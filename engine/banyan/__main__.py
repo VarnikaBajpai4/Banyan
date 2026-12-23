@@ -4,7 +4,8 @@ from datetime import date
 from pathlib import Path
 
 from .data import load_messages
-from .evaluate import family_pairs, time_travel
+from .categories import DEFAULT, load_categories
+from .evaluate import category_test, family_pairs, time_travel
 from .index import build_index
 from .match import check
 from .reddit import import_reddit, read_labels
@@ -16,12 +17,14 @@ def main(argv: list[str] | None = None) -> None:
     build = sub.add_parser("build", help="build the index the website loads")
     build.add_argument("messages", type=Path)
     build.add_argument("out", type=Path)
+    build.add_argument("--categories", type=Path, default=DEFAULT)
     chk = sub.add_parser("check", help="check one message against an index")
     chk.add_argument("index", type=Path)
     chk.add_argument("text")
     ev = sub.add_parser("eval", help="run the time-travel test")
     ev.add_argument("messages", type=Path)
     ev.add_argument("cutoff", type=date.fromisoformat)
+    ev.add_argument("--categories", type=Path, default=DEFAULT)
     imp = sub.add_parser("import-reddit", help="turn the Reddit scam reports into Banyan messages")
     imp.add_argument("raw_dir", type=Path)
     imp.add_argument("out", type=Path)
@@ -29,7 +32,7 @@ def main(argv: list[str] | None = None) -> None:
     args = parser.parse_args(argv)
 
     if args.command == "build":
-        index = build_index(load_messages(args.messages))
+        index = build_index(load_messages(args.messages), load_categories(args.categories))
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding="utf-8")
         print(f"{index['messages']} messages, {len(index['versions'])} versions, "
@@ -60,6 +63,10 @@ def main(argv: list[str] | None = None) -> None:
             print(f"Family test over {f['labelled']} labelled messages: of {f['same_label']} pairs with the same label, "
                   f"the engine joins {f['same_label_joined']}; of {f['joined']} pairs it joins, "
                   f"{f['same_label_joined']} share a label.")
+            c = category_test(messages, args.cutoff, load_categories(args.categories))
+            print(f"Category test over {c['tested']} labelled messages after the cutoff: the classifier picks the right "
+                  f"category for {c['right_category']}, the tree finds the right family for {c['right_family']}; "
+                  f"the classifier gets {c['rescued']} right where the tree did not.")
 
 
 if __name__ == "__main__":

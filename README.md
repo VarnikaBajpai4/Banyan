@@ -16,6 +16,7 @@ A banyan tree drops new roots from its branches and grows new trunks. Scams spre
 4. Inside a family, each version's **parent** is the earlier version it is most similar to. That gives the tree.
 5. Each branch is labelled with what changed: a new brand, a new language, a new channel, a fee, a deadline, a new step such as "join a Telegram group", or a fake document.
 6. A new message is checked against every version and placed on the closest branch.
+7. Above the families sit 10 hand-written **categories** (for example account blocking, fake job tasks, parcel scams), each with plain advice in English and Hindi. A small classifier (nearest centroid over the same TF-IDF letter groups) picks a category for a message even when no family matches.
 
 The **time-travel test** builds the trees from messages before a date, then checks messages that arrived after it, against a blocklist of messages already seen. Details: `docs/design.md`.
 
@@ -67,12 +68,13 @@ cd web && node --test
 
 ## Where things live
 
-- `engine/banyan/`: the engine. `clean.py`, `versions.py`, `families.py`, `tree.py`, `changes.py`, `tricks.py`, `index.py` (what the website loads), `match.py` (checking a message), `evaluate.py` (time-travel test), `__main__.py` (command line).
+- `engine/banyan/`: the engine. `clean.py`, `versions.py`, `families.py`, `categories.py` (category classifier), `tree.py`, `changes.py`, `tricks.py`, `index.py` (what the website loads), `match.py` (checking a message), `evaluate.py` (time-travel test), `__main__.py` (command line).
 - `engine/tests/`: tests.
 - `web/`: the website. `js/clean.js`, `js/similarity.js`, `js/match.js` (the engine's checking, in JavaScript), `js/tree.js` (draws the family tree), `js/app.js` (the page), `js/text.js` (every English and Hindi string). `tests/parity.test.mjs` checks the JavaScript gives the same answers as Python.
 - `.github/workflows/pages.yml`: tests, builds and publishes the website on every push to `main`.
 - `data/example/messages.jsonl`: invented example messages, each marked `"example": true`. Not real data, and no result from it is a real result.
 - `data/reddit/messages.jsonl`: real Indian scam reports from Reddit, cleaned and with personal details hidden, made by `engine/banyan/reddit.py`. `data/raw/`: the downloaded source files (not in git).
+- `data/categories.json`: the 10 categories, the family labels under each, and their name, "how to spot it" and "what to do" in English and Hindi. Written by hand.
 - `data/reddit/labels.csv`: hand-written family labels for the real messages (`id`, `family`, then the date and the start of the text to read while labelling). A blank family means no label: a one-off message, noise, or not a scam. Edit it in any spreadsheet, then rerun the import.
 - `docs/design.md`: the design. `docs/PLAN.md`: architecture, parts and decisions. `docs/plans/`: build plans. `CONTEXT.md`: where things stand.
 
