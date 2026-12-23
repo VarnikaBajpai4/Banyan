@@ -81,10 +81,12 @@ function pill(x, y, label, fill, color, width) {
 }
 
 // A family as SVG markup with its trunk base at y = height, so a scene can plant it on a hill.
-export function treeMarkup(index, familyId, { highlightId = null, selectedId = null, lang, text, interactive = true, sign = null, minWidth = 300 }) {
+export function treeMarkup(index, familyId, { highlightId = null, selectedId = null, lang, text, interactive = true, sign = null, minWidth = 300, keep = null }) {
   const family = index.families.find((f) => f.id === familyId);
   const versions = index.versions;
-  const { root, pos, reach, slots, maxDepth } = layout(family.versions, versions);
+  // keep draws only part of the family: a set of versions that includes every ancestor of its members.
+  const ids = keep ? family.versions.filter((id) => keep.has(id)) : family.versions;
+  const { root, pos, reach, slots, maxDepth } = layout(ids, versions);
   const width = Math.max(minWidth, PAD * 2 + (slots - 1) * SLOT);
   const height = TOP + maxDepth * LEVEL + TRUNK;
   const offset = (width - (PAD * 2 + (slots - 1) * SLOT)) / 2;
@@ -102,7 +104,7 @@ export function treeMarkup(index, familyId, { highlightId = null, selectedId = n
   const branches = [];
   const tags = [];
   const total = reach.get(root);
-  for (const id of family.versions) {
+  for (const id of ids) {
     const parent = versions[id].parent;
     if (!parent) continue;
     const [px, py] = xy(parent);
@@ -121,7 +123,7 @@ export function treeMarkup(index, familyId, { highlightId = null, selectedId = n
   parts.push(...branches.map(([d, w]) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w + 5}" stroke-linecap="round"/>`));
   parts.push(...branches.map(([d, w, c]) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`));
 
-  const leaves = family.versions
+  const leaves = ids
     .filter((id) => versions[id].status !== "stopped" || id === root)
     .flatMap((id) => {
       const [x, y] = xy(id);
@@ -133,7 +135,7 @@ export function treeMarkup(index, familyId, { highlightId = null, selectedId = n
   parts.push(...leaves.map(([x, y, r]) => `<circle cx="${x - r * 0.3}" cy="${y - r * 0.35}" r="${r * 0.32}" fill="#a3dc8f"/>`));
   parts.push(...tags);
 
-  for (const id of family.versions) {
+  for (const id of ids) {
     const v = versions[id];
     const [x, y] = xy(id);
     const [icon, fill] = look(v);
@@ -164,20 +166,35 @@ export function treeMarkup(index, familyId, { highlightId = null, selectedId = n
   return { markup: parts.join(""), width, height };
 }
 
-export function drawTree(svg, index, familyId, highlightId, selectedId, lang, text) {
-  const tree = treeMarkup(index, familyId, { highlightId, selectedId, lang, text, sign: text.startedHere });
+export function drawTree(svg, index, familyId, highlightId, selectedId, lang, text, keep = null) {
+  const tree = treeMarkup(index, familyId, { highlightId, selectedId, lang, text, sign: text.startedHere, keep });
   svg.setAttribute("viewBox", `0 0 ${tree.width} ${tree.height + 12}`);
   svg.setAttribute("preserveAspectRatio", "xMidYMax meet");
   svg.innerHTML = tree.markup;
 }
 
 // Every family planted side by side on one hill, bigger trees for more reports.
+// A real family can have dozens of versions. A readable view keeps its most reported versions,
+// any versions that must show, and the branches that join them to the trunk.
+export function subtree(index, familyId, size, must = []) {
+  const versions = index.versions;
+  const family = index.families.find((f) => f.id === familyId);
+  const top = [...family.versions].sort((a, b) => versions[b].reports - versions[a].reports || (a < b ? -1 : 1)).slice(0, size);
+  const keep = new Set();
+  for (const id of [...must, ...top]) for (let v = id; v && !keep.has(v); v = versions[v].parent) keep.add(v);
+  return keep;
+}
+
+const PREVIEW_SIZE = 7;
+
 export function drawGrove(svg, index, families, lang, text) {
   const W = 760;
   const H = 640;
   const ground = H - 70;
   const most = Math.max(...families.map((f) => f.reports));
-  const trees = families.map((f) => ({ f, tree: treeMarkup(index, f.id, { lang, text, interactive: false, minWidth: 150 }) }));
+  const trees = families.map((f) => ({
+    f, tree: treeMarkup(index, f.id, { lang, text, interactive: false, minWidth: 150, keep: subtree(index, f.id, PREVIEW_SIZE) }),
+  }));
   const tallest = Math.max(...trees.map(({ tree }) => tree.height));
   const base = Math.min(W / trees.reduce((sum, { tree }) => sum + tree.width * 0.78, 0), (ground - 20) / tallest);
   const sized = trees.map(({ f, tree }) => {

@@ -4,14 +4,17 @@ export const TEXT = {
     lang: "हिंदी",
     exampleTag: "Example data",
     banner: "For now Banyan knows a few invented scam families. Real data is coming.",
+    realTag: "Real data",
+    bannerReal: (n, from, to) => `Banyan learns from ${n} real scam messages that people shared on Reddit, ${from} to ${to}. Most are in English. Hindi and more Indian data are coming.`,
+    unnamed: "unnamed",
     heroA: "Every scam has a",
     heroB: "family tree.",
     intro: "Paste a strange SMS, WhatsApp or Telegram message. Banyan shows where it came from, what changed and what to do. It never leaves your phone.",
-    groveCaption: "The scam families Banyan knows. Bigger tree, more reports. Tap a tree to try it.",
+    groveCaption: "The biggest scam families Banyan knows. Bigger tree, more reports. Tap a tree to try it.",
     placeholder: "Paste the SMS, WhatsApp or Telegram message here",
     check: "Check it",
     tryLabel: "Or try one:",
-    examples: ["Bank KYC", "Job offer", "Electricity bill"],
+    examples: ["Bank KYC", "Job offer", "Parcel"],
     noText: "Paste a message first.",
     tooShort: "Paste the whole message, not only the link or number.",
     verdict: {
@@ -42,6 +45,12 @@ export const TEXT = {
     treeHint: "The trunk is the first version. Your fruit glows. Tap any fruit to see its message.",
     you: "Closest to yours",
     startedHere: "Started here",
+    laterVersion: "A later version",
+    smallChanges: "Only small changes in wording, none from our list of known changes.",
+    treeCount: (shown, total) => `Showing ${shown} of ${total} versions: yours and the most reported.`,
+    treeAll: (total) => `Showing all ${total} versions.`,
+    showAll: "Show all",
+    showFewer: "Show fewer",
     versionSeen: (first, last) => `First seen ${first} · last seen ${last}`,
     reports: (n) => `${n} report${n === 1 ? "" : "s"}`,
     status: { spreading: "Spreading now", quiet: "Quiet lately", stopped: "Stopped" },
@@ -74,14 +83,17 @@ export const TEXT = {
     lang: "English",
     exampleTag: "उदाहरण डेटा",
     banner: "अभी Banyan कुछ बनाए हुए स्कैम परिवार ही जानता है। असली डेटा जल्द आएगा।",
+    realTag: "असली डेटा",
+    bannerReal: (n, from, to) => `Banyan ${n} असली स्कैम मैसेज से सीखता है, जो लोगों ने ${from} से ${to} तक Reddit पर शेयर किए। ज़्यादातर अंग्रेज़ी में हैं। हिंदी और भारत का और डेटा जल्द आएगा।`,
+    unnamed: "बिना नाम वाले",
     heroA: "हर स्कैम का होता है एक",
     heroB: "परिवार-पेड़।",
     intro: "कोई अजीब SMS, WhatsApp या Telegram मैसेज डालें। Banyan बताता है कि वह कहाँ से आया, क्या बदला और अब क्या करें। मैसेज आपके फ़ोन से बाहर नहीं जाता।",
-    groveCaption: "Banyan जिन स्कैम परिवारों को जानता है। बड़ा पेड़, ज़्यादा रिपोर्ट। आज़माने के लिए किसी पेड़ को छुएँ।",
+    groveCaption: "Banyan जिन स्कैम परिवारों को जानता है, उनमें सबसे बड़े। बड़ा पेड़, ज़्यादा रिपोर्ट। आज़माने के लिए किसी पेड़ को छुएँ।",
     placeholder: "SMS, WhatsApp या Telegram मैसेज यहाँ डालें",
     check: "जाँचें",
     tryLabel: "या इनमें से एक आज़माएँ:",
-    examples: ["बैंक KYC", "नौकरी का ऑफ़र", "बिजली बिल"],
+    examples: ["बैंक KYC", "नौकरी का ऑफ़र", "पार्सल"],
     noText: "पहले कोई मैसेज डालें।",
     tooShort: "सिर्फ़ लिंक या नंबर नहीं, पूरा मैसेज डालें।",
     verdict: {
@@ -112,6 +124,12 @@ export const TEXT = {
     treeHint: "तना सबसे पहला रूप है। आपका फल चमकता है। किसी भी फल को छूकर उसका मैसेज देखें।",
     you: "आपके सबसे करीब",
     startedHere: "यहाँ से शुरू",
+    laterVersion: "बाद का एक रूप",
+    smallChanges: "शब्दों में सिर्फ़ छोटे बदलाव, जाने-पहचाने बदलावों की हमारी सूची में से कोई नहीं।",
+    treeCount: (shown, total) => `${total} में से ${shown} रूप दिख रहे हैं: आपका और सबसे ज़्यादा रिपोर्ट वाले।`,
+    treeAll: (total) => `सभी ${total} रूप दिख रहे हैं।`,
+    showAll: "सब दिखाएँ",
+    showFewer: "कम दिखाएँ",
     versionSeen: (first, last) => `पहली बार ${first} · आख़िरी बार ${last}`,
     reports: (n) => `${n} रिपोर्ट`,
     status: { spreading: "अभी फैल रहा है", quiet: "कुछ दिनों से शांत", stopped: "बंद हो गया" },
@@ -142,17 +160,48 @@ export const TEXT = {
   },
 };
 
+// Names by hand label. A family takes the most common label among its versions.
 export const FAMILY_NAMES = {
-  job_task: { en: "Part-time job scam", hi: "पार्ट-टाइम नौकरी स्कैम" },
+  bank_kyc: { en: "Bank KYC block scam", hi: "बैंक KYC ब्लॉक स्कैम" },
+  sim_kyc: { en: "SIM KYC block scam", hi: "सिम KYC ब्लॉक स्कैम" },
   kyc_pan: { en: "KYC and PAN update scam", hi: "KYC और PAN अपडेट स्कैम" },
   electricity: { en: "Electricity bill scam", hi: "बिजली बिल स्कैम" },
+  metamask_kyc: { en: "MetaMask KYC scam", hi: "MetaMask KYC स्कैम" },
+  job_task: { en: "Part-time job scam", hi: "पार्ट-टाइम नौकरी स्कैम" },
+  parcel_address: { en: "Parcel address scam", hi: "पार्सल पते वाला स्कैम" },
+  kbc_lottery: { en: "KBC lottery scam", hi: "KBC लॉटरी स्कैम" },
+  charity_lottery: { en: "Charity lucky draw scam", hi: "चैरिटी लकी ड्रॉ स्कैम" },
+  fake_credit: { en: "Fake money credited scam", hi: "नकली पैसे आने वाला स्कैम" },
+  null_bonus: { en: "Bank bonus link scam", hi: "बैंक बोनस लिंक स्कैम" },
+  reward_points: { en: "Reward points scam", hi: "रिवॉर्ड पॉइंट स्कैम" },
+  investment_group: { en: "Investment group scam", hi: "निवेश ग्रुप स्कैम" },
+  wrong_number: { en: "Wrong number scam", hi: "गलत नंबर स्कैम" },
+  celebrity_romance: { en: "Fake celebrity scam", hi: "नकली सेलिब्रिटी स्कैम" },
+  sextortion: { en: "Sextortion scam", hi: "सेक्सटॉर्शन स्कैम" },
+  forgot_wallet: { en: "Friend in trouble scam", hi: "मुसीबत में दोस्त स्कैम" },
+  cheap_gift_card: { en: "Cheap gift card scam", hi: "सस्ता गिफ़्ट कार्ड स्कैम" },
 };
 
 // Short names for the wooden signs in the grove.
 export const SIGN_NAMES = {
-  job_task: { en: "Job offer", hi: "नौकरी ऑफ़र" },
+  bank_kyc: { en: "Bank KYC", hi: "बैंक KYC" },
+  sim_kyc: { en: "SIM KYC", hi: "सिम KYC" },
   kyc_pan: { en: "KYC / PAN", hi: "KYC / PAN" },
   electricity: { en: "Electricity bill", hi: "बिजली बिल" },
+  metamask_kyc: { en: "MetaMask", hi: "MetaMask" },
+  job_task: { en: "Job offer", hi: "नौकरी ऑफ़र" },
+  parcel_address: { en: "Parcel", hi: "पार्सल" },
+  kbc_lottery: { en: "KBC lottery", hi: "KBC लॉटरी" },
+  charity_lottery: { en: "Lucky draw", hi: "लकी ड्रॉ" },
+  fake_credit: { en: "Money credited", hi: "पैसे आए" },
+  null_bonus: { en: "Bonus link", hi: "बोनस लिंक" },
+  reward_points: { en: "Reward points", hi: "रिवॉर्ड पॉइंट" },
+  investment_group: { en: "Investment", hi: "निवेश" },
+  wrong_number: { en: "Wrong number", hi: "गलत नंबर" },
+  celebrity_romance: { en: "Celebrity", hi: "सेलिब्रिटी" },
+  sextortion: { en: "Sextortion", hi: "सेक्सटॉर्शन" },
+  forgot_wallet: { en: "Friend asks money", hi: "दोस्त पैसे माँगे" },
+  cheap_gift_card: { en: "Gift card", hi: "गिफ़्ट कार्ड" },
 };
 
 export const TRICKS = {
@@ -190,9 +239,10 @@ export const TRICKS = {
   },
 };
 
-// One example per family, in the same order as the example buttons.
+// Real messages from the data, one per button, with screenshot noise trimmed and a sample link
+// where the original link was hidden.
 export const EXAMPLE_MESSAGES = [
-  "Dear customer, your bank KYC expires today. Update now or your account will be blocked: bit.ly/kyc-a7",
-  "Hello ji, main Pooja, HR from Talent HR. Ghar baithe Google Maps pe restaurants ko rating do, har review ka ₹40. Roz ₹1,500 kamao. Interested ho to YES bhejo",
-  "Dear consumer, your electricity power will be disconnected tonight at 9.30 pm. Pay Rs. 12 now to update your bill: bit.ly/eb-77",
+  "Dear user your HDFC Net Banking Account will be blocked today update Your PAN Card immediately in 10 mint click hdfc-kyc.top/pan",
+  "Hi Hello! We're offering a part-time opportunity where you can earn 2150 instantly by rating our restaurant 4 or 5 stars on Google you will receive a token of appreciation. May I ask if you are interested in participating?",
+  "India Post: Your package has arrived at the warehouse and we attempted delivery twice but were unable to due to incomplete address information. Please update your address details within 48 hours, otherwise your package will be returned: indiapost-in.top/update",
 ];

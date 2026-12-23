@@ -1,3 +1,4 @@
+from collections import Counter
 from datetime import date
 
 from .categories import category_of, train
@@ -60,6 +61,7 @@ def build_index(messages: list[Message], categories: dict | None = None, verdict
             "versions": [v.id for v in members],
             "reports": sum(v.reports for v in members),
             "channels": sorted({v.channel for v in members}),
+            "label": _label(members),
         })
     index = {
         "example": any(m.example for m in messages),
@@ -86,3 +88,10 @@ def _category_summary(cid: str, category: dict, versions: dict) -> dict:
         "first_seen": min((v["first_seen"] for v in members), default=None),
         "reports": sum(v["reports"] for v in members),
     }
+
+
+def _label(members: list) -> str:
+    """The family's most common hand label across its versions, ties to the first alphabetically;
+    "" when none of its versions is labelled. The website names a family by this label."""
+    counts = Counter(v.family_hint for v in members if v.family_hint)
+    return min(counts, key=lambda h: (-counts[h], h)) if counts else ""

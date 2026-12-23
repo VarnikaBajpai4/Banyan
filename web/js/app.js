@@ -1,7 +1,7 @@
 import { template } from "./clean.js";
 import { check } from "./match.js";
 import { EXAMPLE_MESSAGES, FAMILY_NAMES, SIGN_NAMES, TEXT, TRICKS } from "./text.js";
-import { drawGrove, drawTree, escape, formatDate } from "./tree.js";
+import { drawGrove, drawTree, escape, formatDate, subtree } from "./tree.js";
 
 const $ = (id) => document.getElementById(id);
 const WORD = /\[[a-z:]+\]|[\p{L}\p{M}\p{N}_]+/gu;
@@ -20,19 +20,19 @@ const date = (iso) => formatDate(iso, lang);
 const changesHtml = (v) =>
   v.changes.length
     ? `<ul class="chips">${v.changes.map((c) => `<li>${escape(c[lang])}</li>`).join("")}</ul>`
-    : `<p class="quiet">${t().firstVersion}</p>`;
+    : `<p class="quiet">${v.parent ? t().smallChanges : t().firstVersion}</p>`;
 
 function familyName(familyId) {
   const family = index.families.find((f) => f.id === familyId);
   const root = index.versions[family.root];
   // Until multilingual families exist, a Hindi version can form its own family; name it so.
   const suffix = root.language === "hindi" ? t().hindiVersion : "";
-  return (FAMILY_NAMES[root.family_hint]?.[lang] ?? root.sample.split(" ").slice(0, 5).join(" ") + "…") + suffix;
+  return (FAMILY_NAMES[family.label]?.[lang] ?? t().unnamed) + suffix;
 }
 
 function versionName(vid) {
   const v = index.versions[vid];
-  return v.changes[0]?.[lang] ?? t().startedHere;
+  return v.parent ? (v.changes[0]?.[lang] ?? t().laterVersion) : t().startedHere;
 }
 
 function showPlaceholders(tpl) {
@@ -76,8 +76,10 @@ function versionDetail(vid) {
 function relativesList(result) {
   return result.relatives
     .map((r) => {
-      const hint = (fid) => index.versions[index.families.find((f) => f.id === fid).root].family_hint;
-      const ownFamily = !result.best || hint(r.family) === hint(index.versions[result.best].family);
+      const label = (fid) => index.families.find((f) => f.id === fid).label;
+      const mine = result.best && index.versions[result.best].family;
+      // A same-label family counts as the same scam (for example its Hindi version, until families are multilingual).
+      const ownFamily = !mine || r.family === mine || (label(r.family) !== "" && label(r.family) === label(mine));
       const name = ownFamily ? versionName(r.version) : `${familyName(r.family)} (${t().otherFamily})`;
       const pct = Math.round(r.similarity * 100);
       return `<li><span>${escape(name)}</span><b>${pct}%</b><i style="--w:${pct}%"></i></li>`;
@@ -86,26 +88,38 @@ function relativesList(result) {
 }
 
 // Which example button belongs to which hand-labelled family.
-const EXAMPLE_FOR = { kyc_pan: 0, job_task: 1, electricity: 2 };
+const EXAMPLE_FOR = { bank_kyc: 0, job_task: 1, parcel_address: 2 };
+// The hill has room for this many trees: the biggest named families.
+const GROVE_SIZE = 4;
 
 function renderGrove() {
-  const families = index.families.map((f) => {
+  const named = index.families.filter((f) => FAMILY_NAMES[f.label]);
+  const biggest = [...named].sort((a, b) => b.reports - a.reports || (a.id < b.id ? -1 : 1)).slice(0, GROVE_SIZE);
+  const families = biggest.map((f) => {
     const spreading = f.versions.filter((id) => index.versions[id].status === "spreading").length;
     return {
       id: f.id,
       reports: f.reports,
-      name: (SIGN_NAMES[index.versions[f.root].family_hint]?.[lang] ?? familyName(f.id)) +
-        (index.versions[f.root].language === "hindi" ? t().hindiShort : ""),
-      example: EXAMPLE_FOR[index.versions[f.root].family_hint],
+      name: SIGN_NAMES[f.label][lang] + (index.versions[f.root].language === "hindi" ? t().hindiShort : ""),
+      example: EXAMPLE_FOR[f.label],
       spreading: spreading ? t().spreadingNow(spreading) : null,
     };
   });
   drawGrove($("grove"), index, families, lang, t());
 }
 
+// Invented example data says so; real data says where it comes from.
+function renderBanner() {
+  $("banner").hidden = false;
+  if (index.example) return;
+  const years = Object.values(index.versions).map((v) => v.first_seen.slice(0, 4)).sort();
+  $("banner").innerHTML = `<span class="tag">${t().realTag}</span> ${escape(t().bannerReal(index.messages, years[0], years.at(-1)))}`;
+}
+
 function render() {
   document.documentElement.lang = lang;
   for (const el of document.querySelectorAll("[data-t]")) el.textContent = t()[el.dataset.t];
+  if (index) renderBanner();
   $("message").placeholder = t().placeholder;
   $("examples").innerHTML = t().examples.map((label, i) => `<button type="button" data-example="${i}">${label}</button>`).join("");
   $("result").innerHTML = loadFailed ? `<div class="wrap"><p class="hint">${t().loadError}</p></div>` : current ? resultHtml() : "";
@@ -113,9 +127,18 @@ function render() {
   if (current?.result.status === "match") drawSelection();
 }
 
+// A big family shows the user's line and its most reported versions first; a button shows all.
+const FOCUS_SIZE = 10;
+
 function drawSelection() {
   const family = index.versions[current.result.best].family;
-  drawTree($("tree"), index, family, current.result.best, current.selected, lang, t());
+  const total = index.families.find((f) => f.id === family).versions.length;
+  const keep = current.full ? null : subtree(index, family, FOCUS_SIZE, [current.result.best, current.selected]);
+  const shown = keep ? keep.size : total;
+  drawTree($("tree"), index, family, current.result.best, current.selected, lang, t(), shown < total ? keep : null);
+  $("tree-count").innerHTML = shown < total || current.full
+    ? `${escape(current.full ? t().treeAll(total) : t().treeCount(shown, total))} <button type="button" id="tree-all" class="text-button">${current.full ? t().showFewer : t().showAll}</button>`
+    : "";
   $("detail").innerHTML = versionDetail(current.selected);
 }
 
@@ -175,7 +198,7 @@ function resultHtml() {
       <div class="wrap scene-grid">
         ${categoryHtml("alert", t().verdict[result.confidence_label], result)}
         <div class="stage">
-          <div class="stage-head"><h2>${t().proofTitle}</h2>${familyLine}<p>${t().treeHint}</p></div>
+          <div class="stage-head"><h2>${t().proofTitle}</h2>${familyLine}<p>${t().treeHint}</p><p id="tree-count" class="tree-count"></p></div>
           <svg id="tree" role="group" aria-label="${escape(t().treeTitle)}"></svg>
         </div>
         <aside id="detail" class="detail sticker" aria-live="off"></aside>
@@ -239,6 +262,12 @@ function pickFruit(e) {
   $("tree").querySelector(`[data-vid="${current.selected}"]`)?.focus();
 }
 $("result").addEventListener("click", pickFruit);
+$("result").addEventListener("click", (e) => {
+  if (!e.target.closest?.("#tree-all")) return;
+  current.full = !current.full;
+  drawSelection();
+  $("tree-all").focus();
+});
 $("result").addEventListener("keydown", pickFruit);
 
 render();
@@ -248,7 +277,7 @@ fetch("data/index.json")
     (data) => {
       index = data;
       $("check").disabled = false;
-      $("banner").hidden = !data.example;
+      renderBanner();
       renderGrove();
     },
     () => {

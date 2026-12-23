@@ -22,6 +22,7 @@ def test_index_shape(index):
     child = next(v for v in index["versions"].values() if v["changes"])
     assert {"kind", "detail", "en", "hi"} <= set(child["changes"][0])
     assert {v["status"] for v in index["versions"].values()} <= {"spreading", "quiet", "stopped"}
+    assert sorted(f["label"] for f in index["families"]) == ["electricity", "job_task", "kyc_pan", "kyc_pan"]
 
 
 def test_empty_input(index):

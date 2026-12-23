@@ -32,7 +32,7 @@ jobs:
           pytest -q
       - name: Build the scam index for the site
         working-directory: engine
-        run: python -m banyan build ../data/example/messages.jsonl ../web/data/index.json
+        run: python -m banyan build ../data/reddit/messages.jsonl ../web/data/index.json
       - name: Website tests (JavaScript must match Python)
         working-directory: web
         env:

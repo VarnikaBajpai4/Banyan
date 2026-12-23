@@ -4,9 +4,9 @@ Banyan checks an SMS, WhatsApp or Telegram message for scams and shows that scam
 
 A banyan tree drops new roots from its branches and grows new trunks. Scams spread the same way.
 
-**Try it:** https://varnikabajpai4.github.io/Banyan/ (runs on invented example data for now).
+**Try it:** https://varnikabajpai4.github.io/Banyan/ (built from 331 real scam messages shared on Reddit, 2020 to 2025).
 
-**Status:** the engine and website v1 work on invented example data. See `CONTEXT.md`.
+**Status:** the engine and website work on real data. Most of it is English; Hindi and more Indian data are next. See `CONTEXT.md`.
 
 ## How it works
 
@@ -84,7 +84,7 @@ cd web && node --test
 - `engine/tests/`: tests.
 - `web/`: the website. `js/clean.js`, `js/similarity.js`, `js/match.js` (the engine's checking, in JavaScript), `js/tree.js` (draws the family tree), `js/app.js` (the page), `js/text.js` (every English and Hindi string). `tests/parity.test.mjs` checks the JavaScript gives the same answers as Python.
 - `.github/workflows/pages.yml`: tests, builds and publishes the website on every push to `main`.
-- `data/example/messages.jsonl`: invented example messages, each marked `"example": true`. Not real data, and no result from it is a real result.
+- `data/example/messages.jsonl`: invented example messages, each marked `"example": true`, used by the tests. Not real data, and no result from it is a real result.
 - `data/reddit/messages.jsonl`: real Indian scam reports from Reddit, cleaned and with personal details hidden, made by `engine/banyan/reddit.py`. `data/raw/`: the downloaded source files (not in git).
 - `data/normal/messages.jsonl`: normal messages with personal details hidden, made by `engine/banyan/normal.py`. Not in git: they are people's private chats, so each person rebuilds the file from the downloads.
 - `data/verdict_model.json`: the trained scam filter (one weight per word, words seen at least twice, and its two bars), made by `engine/banyan/verdict.py`.

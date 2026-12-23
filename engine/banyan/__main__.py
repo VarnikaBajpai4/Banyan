@@ -49,7 +49,7 @@ def main(argv: list[str] | None = None) -> None:
         verdict = json.loads(args.verdict.read_text(encoding="utf-8")) if args.verdict.exists() else None
         index = build_index(load_messages(args.messages), load_categories(args.categories), verdict)
         args.out.parent.mkdir(parents=True, exist_ok=True)
-        args.out.write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding="utf-8")
+        args.out.write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         print(f"{index['messages']} messages, {len(index['versions'])} versions, "
               f"{len(index['families'])} families -> {args.out}")
     elif args.command == "check":

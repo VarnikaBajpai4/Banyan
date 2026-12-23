@@ -157,6 +157,8 @@ textarea:focus-visible { outline: 3px solid var(--coral); outline-offset: 0; }
 .stage-head p { color: var(--soft); font-size: 0.95rem; max-width: 40ch; margin: 0 auto; }
 .stage-head .verdict-family { margin: 4px auto 2px; font-size: 1.05rem; color: var(--ink); }
 .stage-head .quiet { margin: 0 auto var(--s2); }
+.stage-head .tree-count { margin-top: var(--s2); }
+.text-button { padding: 0; font: inherit; font-weight: 700; color: var(--ink); background: none; border: 0; text-decoration: underline; cursor: pointer; }
 #tree { display: block; width: 100%; height: auto; max-height: 720px; overflow: visible; }
 .fruit { cursor: pointer; }
 .fruit.mine .pulse { animation: pulse 2s var(--ease) infinite; transform-box: fill-box; transform-origin: center; }
